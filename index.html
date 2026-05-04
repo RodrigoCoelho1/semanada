@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Semanada"/>
+<meta name="theme-color" content="#3B82F6"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233B82F6'/><text y='.9em' font-size='72' x='50%' text-anchor='middle'>💰</text></svg>"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>"/>
+<title>Semanada 💰</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F8F5F0;--bg2:#fff;--bg3:#F9FAFB;
+  --txt:#111827;--txt2:#6B7280;--txt3:#9CA3AF;
+  --border:#E5E7EB;--shadow:0 1px 6px rgba(0,0,0,.09);
+  --blue:#3B82F6;--blue-d:#1D4ED8;--blue-t:#DBEAFE;--blue-p:#EFF6FF;--blue-b:#BFDBFE;
+  --green:#22C55E;--green-d:#166534;--green-t:#DCFCE7;--green-p:#F0FDF4;--green-b:#86EFAC;--green-dd:#15803D;
+  --gold:#F59E0B;--gold-d:#92400E;--gold-t:#FEF3C7;--gold-p:#FFFBEB;--gold-b:#FDE68A;--gold-dd:#B45309;
+  --red:#EF4444;--red-d:#DC2626;--red-dd:#B91C1C;--red-t:#FEE2E2;--red-p:#FEF2F2;--red-b:#FECACA;
+  --input-bg:#fff;--input-border:#E5E7EB;
+}
+:root.dark{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#253347;
+  --txt:#f1f5f9;--txt2:#cbd5e1;--txt3:#94a3b8;
+  --border:#334155;--shadow:0 1px 6px rgba(0,0,0,.4);
+  --blue:#60A5FA;--blue-d:#93C5FD;--blue-t:#1E3A5F;--blue-p:#172A45;--blue-b:#1E40AF;
+  --green:#4ADE80;--green-d:#86EFAC;--green-t:#14532D;--green-p:#0F2E1A;--green-b:#166534;--green-dd:#86EFAC;
+  --gold:#FBBF24;--gold-d:#FCD34D;--gold-t:#422006;--gold-p:#1F1400;--gold-b:#78350F;--gold-dd:#FCD34D;
+  --red:#F87171;--red-d:#FCA5A5;--red-dd:#FCA5A5;--red-t:#450A0A;--red-p:#1A0808;--red-b:#7F1D1D;
+  --input-bg:#0f172a;--input-border:#334155;
+}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;color:var(--txt)}
+#root{min-height:100vh}
+.card{background:var(--bg2);border-radius:14px;box-shadow:var(--shadow);color:var(--txt)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700}
+.pill-blue{background:var(--blue-t);color:var(--blue-d)}
+.pill-green{background:var(--green-t);color:var(--green-d)}
+.pill-gold{background:var(--gold-t);color:var(--gold-d)}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:.68rem;font-weight:700;text-transform:uppercase;background:var(--green-t);color:var(--green-d)}
+.tab-a{border-bottom:2.5px solid var(--blue-d);color:var(--blue-d);font-weight:700}
+.tab-i{border-bottom:2.5px solid transparent;color:var(--txt2)}
+.tab-btn{padding:12px 16px;font-size:.85rem;white-space:nowrap;flex-shrink:0;background:none;border:none;cursor:pointer}
+.pbar{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+.pfill{height:100%;border-radius:999px;transition:width .5s}
+.env-g{border-left:4px solid var(--blue)}
+.env-s{border-left:4px solid var(--green)}
+.env-d{border-left:4px solid var(--gold)}
+a{text-decoration:none;color:inherit}
+.child-card{display:block;background:var(--bg2);border-radius:14px;box-shadow:var(--shadow);padding:16px;cursor:pointer;transition:box-shadow .15s,transform .1s;color:var(--txt)}
+.child-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.child-card:active{transform:scale(.99);opacity:.95}
+.sticky-header{position:sticky;top:0;z-index:10;background:var(--bg2);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.back-btn{font-size:1.4rem;background:none;border:none;color:var(--txt2);padding:4px 8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.back-btn:hover{color:var(--txt)}
+.icon-btn{background:var(--border);border:none;padding:8px 12px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--txt);cursor:pointer;transition:opacity .15s}
+.icon-btn:hover{opacity:.8}
+.icon-btn-blue{background:var(--blue-p);color:var(--blue-d)}
+.primary-btn{background:var(--blue);color:#fff;font-weight:700;padding:11px;border-radius:10px;border:none;cursor:pointer;font-size:.9rem;transition:opacity .15s}
+.primary-btn:hover{opacity:.9}
+.success-btn{background:var(--green);color:#fff;font-weight:700;padding:12px;border-radius:10px;border:none;cursor:pointer;font-size:.9rem;transition:opacity .15s}
+.success-btn:hover{opacity:.9}
+.gold-btn{background:var(--gold);color:#fff;font-weight:700;padding:8px 14px;border-radius:10px;border:none;cursor:pointer;font-size:.8rem;transition:opacity .15s}
+.gold-btn:hover{opacity:.9}
+input,select,textarea{background:var(--input-bg);color:var(--txt);border:1px solid var(--input-border);border-radius:10px;padding:10px 12px;font-size:.9rem;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input::placeholder{color:var(--txt3)}
+.panel-note{border-radius:12px;padding:12px}
+.panel-red{background:var(--red-p);border:1px solid var(--red-b);color:var(--red-dd)}
+.panel-red p{color:var(--red-d)}
+.panel-gold{background:var(--gold-p);border:1px solid var(--gold-b);color:var(--gold-d)}
+.panel-gold p{color:var(--gold-dd)}
+.panel-green{background:var(--green-p);border:1px solid var(--green-b);color:var(--green-d)}
+.panel-green p{color:var(--green-dd)}
+.panel-blue{background:var(--blue-p);border:1px solid var(--blue-b);color:var(--blue-d)}
+.panel-blue p{color:var(--blue-d)}
+.txt-muted{color:var(--txt2)}
+.txt-dim{color:var(--txt3)}
+.txt-heading{color:var(--txt)}
+.txt-green{color:var(--green-dd)}
+.txt-blue{color:var(--blue-d)}
+.txt-gold{color:var(--gold-dd)}
+.txt-red{color:var(--red-d)}
+.bg-soft{background:var(--bg3)}
+/* Calculator */
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-btn{padding:14px 0;border-radius:12px;font-size:1.1rem;font-weight:600;border:none;cursor:pointer;transition:opacity .1s;background:var(--border);color:var(--txt)}
+.calc-btn:active{opacity:.6}
+.calc-btn.op{background:var(--blue-t);color:var(--blue-d)}
+.calc-btn.eq{background:var(--green);color:#fff}
+.calc-btn.clr{background:var(--red-t);color:var(--red-d)}
+.calc-display{background:#0a0a0a;color:#fff;border-radius:12px;padding:12px 16px;text-align:right;margin-bottom:12px;min-height:64px;display:flex;flex-direction:column;justify-content:flex-end}
+.calc-display .expr{font-size:.8rem;color:var(--txt3);min-height:18px}
+.calc-display .result{font-size:2rem;font-weight:700;word-break:break-all}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border);outline:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end}
+.expense-bar{width:4px;height:40px;border-radius:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;font-size:1.5rem">💰 Carregando...</div></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime"
+  }
+}
+</script>
+
+<script type="module">
+import { createElement as _h, useState, useEffect, Component } from 'react';
+import { createRoot } from 'react-dom/client';
+import htm from 'https://esm.sh/htm@3.1.1';
+
+// htm passes style as string; React needs object. Parse on the fly.
+function parseStyle(s){
+  if(!s||typeof s!=='string') return s;
+  const o={};
+  s.split(';').forEach(r=>{
+    const i=r.indexOf(':'); if(i<0) return;
+    const k=r.slice(0,i).trim(), v=r.slice(i+1).trim();
+    if(!k||!v) return;
+    o[k.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=v;
+  });
+  return o;
+}
+function h(type,props,...kids){
+  if(props){
+    if(typeof props.style==='string') props.style=parseStyle(props.style);
+    if(props.class!==undefined&&props.className===undefined){ props.className=props.class; delete props.class; }
+    if(props.onclick){ props.onClick=props.onclick; delete props.onclick; }
+    if(props.oninput){ props.onInput=props.oninput; delete props.oninput; }
+    if(props.onchange){ props.onChange=props.onchange; delete props.onchange; }
+    if(props.onsubmit){ props.onSubmit=props.onsubmit; delete props.onsubmit; }
+    if(props.onkeydown){ props.onKeyDown=props.onkeydown; delete props.onkeydown; }
+    if(props.onerror){ props.onError=props.onerror; delete props.onerror; }
+  }
+  return _h(type,props,...kids);
+}
+
+const html = htm.bind(h);
+
+// ─── constants ─────────────────────────────────────────────────────────────
+const WEEKLY  = 25;
+const CATS    = ['Alimentação','Lazer','Educação','Arte','Social','Game','Outro'];
+const CATCOL  = {Alimentação:'#F59E0B',Lazer:'#3B82F6',Educação:'#8B5CF6',Arte:'#EC4899',Social:'#22C55E',Game:'#14B8A6',Outro:'#6B7280'};
+const FORBID  = ['cigarro','bebida','alcool','álcool','fumo','cerveja','vinho','vodka','cachaça','droga'];
+const fmt     = v => `R$ ${Number(v).toFixed(2).replace('.',',')}`;
+const today   = () => new Date().toISOString().slice(0,10);
+
+function isoWeek(d){ const u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7)); const y=new Date(Date.UTC(u.getUTCFullYear(),0,1)); return Math.ceil((((u-y)/86400000)+1)/7); }
+function wLabel(){ const d=new Date(); return `S${isoWeek(d)}/${d.getFullYear().toString().slice(2)}`; }
+
+// ─── initial data ───────────────────────────────────────────────────────────
+// Calcula idade a partir de data nasc (YYYY-MM-DD). Referência: data atual.
+function ageFrom(iso){ const b=new Date(iso),n=new Date(); let a=n.getFullYear()-b.getFullYear(); const m=n.getMonth()-b.getMonth(); if(m<0||(m===0&&n.getDate()<b.getDate())) a--; return a; }
+
+const SEASON_START_DEFAULT = '2026-04-18'; // sábado — início oficial da Semana 1
+const INIT = {
+  parentPin:null,
+  seasonStart:SEASON_START_DEFAULT,
+  children:[
+    { id:'pedro', name:'Pedro', age:ageFrom('2014-03-21'), birth:'2014-03-21', avatar:'🧑', color:'#3B82F6',
+      dreamImage:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nintendo_Switch_2_in_Handheld_Mode.png/500px-Nintendo_Switch_2_in_Handheld_Mode.png',
+      dreamTitle:'Nintendo Switch 2', dreamPrice:2000,
+      allocation:{gastar:0,guardar:0,sonho:0},
+      weeks:[], extras:[], bonusGuardarAt:0, bonusSonhoAt:0},
+    { id:'felipe', name:'Felipe', age:ageFrom('2016-08-07'), birth:'2016-08-07', avatar:'🧒', color:'#22C55E',
+      dreamImage:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Tricycle-2.jpg/500px-Tricycle-2.jpg',
+      dreamTitle:'Triciclo', dreamPrice:1000,
+      allocation:{gastar:0,guardar:0,sonho:0},
+      weeks:[], extras:[], bonusGuardarAt:0, bonusSonhoAt:0},
+  ]
+};
+
+function migrate(st){
+  if(!st||typeof st!=='object') return INIT;
+  if(!('parentPin' in st)) st.parentPin=null;
+  if(!st.seasonStart) st.seasonStart=SEASON_START_DEFAULT;
+  if(Array.isArray(st.children)){
+    st.children=st.children.map(c=>({
+      ...c,
+      extras:Array.isArray(c.extras)?c.extras:[],
+      bonusGuardarAt: typeof c.bonusGuardarAt==='number'?c.bonusGuardarAt:0,
+      bonusSonhoAt: typeof c.bonusSonhoAt==='number'?c.bonusSonhoAt:0,
+      weeks: Array.isArray(c.weeks)?c.weeks.map(w=>({
+        ...w,
+        expenses: Array.isArray(w.expenses)?w.expenses.map(e=>e.id?e:{...e,id:uid()}):[]
+      })):[]
+    }));
+  }
+  return st;
+}
+function load(){ try{ const s=localStorage.getItem('semanada_v5'); return migrate(s?JSON.parse(s):INIT); } catch{ return INIT; } }
+function save(s){ localStorage.setItem('semanada_v5',JSON.stringify(s)); }
+
+// ─── totals helpers (weeks + extras − expenses) ─────────────────────────────
+function extrasSum(c,env){ return (c.extras||[]).filter(e=>e.envelope===env).reduce((a,e)=>a+(+e.val||0),0); }
+function expensesSum(c,env){ return c.weeks.flatMap(w=>w.expenses||[]).filter(e=>(e.envelope||'gastar')===env).reduce((a,e)=>a+(+e.val||0),0); }
+function totalGastar(c){ return c.weeks.reduce((a,w)=>a+w.gastar,0)+extrasSum(c,'gastar')-expensesSum(c,'gastar'); }
+function totalGuardar(c){ return c.weeks.reduce((a,w)=>a+w.guardar+(w.bonus||0),0)+extrasSum(c,'guardar')-expensesSum(c,'guardar'); }
+function totalSonho(c){ return c.weeks.reduce((a,w)=>a+w.sonho+(w.sonhoBonus||0),0)+extrasSum(c,'sonho')-expensesSum(c,'sonho'); }
+
+// ─── PIN (obfuscated; prevents casual kid access, not a security boundary) ──
+function hashPin(p){ const s=String(p); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h); }
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+
+// ─── Season weeks (Semana 1 ancorada em seasonStart) ─────────────────────────
+function seasonWeekNum(seasonStart,d=new Date()){
+  const s=new Date(seasonStart+'T00:00:00');
+  const ms=d-s;
+  if(isNaN(ms)) return 1;
+  if(ms<0) return 0;
+  return Math.floor(ms/86400000/7)+1;
+}
+function seasonWeekRange(seasonStart,n){
+  const s=new Date(seasonStart+'T00:00:00');
+  const a=new Date(s.getTime()+(n-1)*7*86400000);
+  const b=new Date(a.getTime()+6*86400000);
+  return {start:a,end:b};
+}
+function fmtShortDate(d){ return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+function seasonWLabel(seasonStart){ const n=seasonWeekNum(seasonStart); return n<=0?'pré':`S${n}`; }
+function guardarDue(c,curWeek){ return c.weeks.length>0 && (curWeek - (c.bonusGuardarAt||0)) >= 4; }
+function sonhoDue(c,curWeek){ return c.weeks.length>0 && (curWeek - (c.bonusSonhoAt||0)) >= 4; }
+function anyBonusDue(state){ const w=seasonWeekNum(state.seasonStart); return state.children.some(c=>guardarDue(c,w)||sonhoDue(c,w)); }
+
+// ─── Cloud sync (Vercel Blob via /api/sync) ─────────────────────────────────
+function getCode(){ return localStorage.getItem('semanada_code')||''; }
+function setCode(c){ localStorage.setItem('semanada_code',c); }
+function getLocalUpdatedAt(){ return parseInt(localStorage.getItem('semanada_updatedAt')||'0',10); }
+function setLocalUpdatedAt(t){ localStorage.setItem('semanada_updatedAt',String(t)); }
+function makeCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+
+async function cloudLoad(code){
+  if(!code) return null;
+  try{
+    const r=await fetch(`/api/sync?code=${encodeURIComponent(code)}`,{cache:'no-store'});
+    if(!r.ok) return null;
+    const j=await r.json();
+    return j;  // {state, updatedAt}
+  }catch{ return null; }
+}
+async function cloudSave(code,state){
+  if(!code) return null;
+  try{
+    const r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,state})});
+    if(!r.ok) return null;
+    return await r.json();
+  }catch{ return null; }
+}
+
+// ─── sub-components ─────────────────────────────────────────────────────────
+function PBar({value,max,color}){ const p=max>0?Math.min(100,(value/max)*100):0; return html`<div class="pbar"><div class="pfill" style="width:${p}%;background:${color}"/></div>`; }
+
+// Custom SVG multi-bar chart (groups of bars per label)
+function BarChartSVG({data,keys,colors,h:H=170}){
+  if(!data||!data.length) return html`<div style="height:${H}px;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:.8rem">sem dados</div>`;
+  const W=320, pad={l:34,r:10,t:10,b:24};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=Math.max(1,...data.flatMap(d=>keys.map(k=>d[k]||0)));
+  const niceMax=Math.ceil(max/5)*5||5;
+  const gw=iw/data.length;
+  const barW=Math.min(10,(gw-8)/keys.length);
+  const gridLines=[0,.25,.5,.75,1].map(f=>niceMax*f);
+  return html`<svg viewBox="0 0 ${W} ${H}" width="100%" height=${H} style="overflow:visible">
+    ${gridLines.map(v=>{ const y=pad.t+ih-(v/niceMax)*ih; return html`
+      <g key=${v}>
+        <line x1=${pad.l} y1=${y} x2=${W-pad.r} y2=${y} stroke="var(--border)" stroke-width="1"/>
+        <text x=${pad.l-4} y=${y+3} text-anchor="end" font-size="9" fill="var(--txt3)">R$${v}</text>
+      </g>`;})}
+    ${data.map((d,i)=>{
+      const gx=pad.l+gw*i+gw/2;
+      return html`<g key=${i}>
+        ${keys.map((k,j)=>{
+          const v=d[k]||0;
+          const bh=(v/niceMax)*ih;
+          const bx=gx-(keys.length*barW)/2+j*barW;
+          return html`<rect key=${j} x=${bx} y=${pad.t+ih-bh} width=${barW-1} height=${bh} fill=${colors[j]} rx="2"/>`;
+        })}
+        <text x=${gx} y=${H-6} text-anchor="middle" font-size="9" fill="var(--txt2)">${d.name}</text>
+      </g>`;
+    })}
+  </svg>`;
+}
+
+// Custom SVG line chart
+function LineChartSVG({data,color,h:H=140}){
+  if(!data||!data.length) return html`<div style="height:${H}px;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:.8rem">sem dados</div>`;
+  const W=320, pad={l:34,r:10,t:10,b:24};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=Math.max(1,...data.map(d=>d.v||0));
+  const niceMax=Math.ceil(max/5)*5||5;
+  const step=data.length>1?iw/(data.length-1):0;
+  const pts=data.map((d,i)=>[pad.l+i*step, pad.t+ih-((d.v||0)/niceMax)*ih]);
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+  const gridLines=[0,.5,1].map(f=>niceMax*f);
+  return html`<svg viewBox="0 0 ${W} ${H}" width="100%" height=${H}>
+    ${gridLines.map(v=>{ const y=pad.t+ih-(v/niceMax)*ih; return html`
+      <g key=${v}>
+        <line x1=${pad.l} y1=${y} x2=${W-pad.r} y2=${y} stroke="var(--border)" stroke-width="1"/>
+        <text x=${pad.l-4} y=${y+3} text-anchor="end" font-size="9" fill="var(--txt3)">R$${v}</text>
+      </g>`;})}
+    <path d=${path} fill="none" stroke=${color} stroke-width="2.5"/>
+    ${pts.map((p,i)=>html`<circle key=${i} cx=${p[0]} cy=${p[1]} r="4" fill=${color}/>`)}
+    ${data.map((d,i)=>html`<text key=${i} x=${pts[i][0]} y=${H-6} text-anchor="middle" font-size="9" fill="var(--txt2)">${d.name}</text>`)}
+  </svg>`;
+}
+
+// Custom SVG pie chart. Negativos são clampados em 0 — o gráfico representa
+// proporções do saldo positivo acumulado; envelopes "no vermelho" somem.
+function PieChartSVG({data,colors,h:H=170,showLabels=true}){
+  const total=data.reduce((a,d)=>a+Math.max(0,d.value||0),0);
+  if(!total) return html`<div style="height:${H}px;display:flex;align-items:center;justify-content:center;color:var(--txt3);font-size:.8rem">sem dados</div>`;
+  const cx=H/2, cy=H/2, r=H/2-18;
+  let a0=-Math.PI/2;
+  const slices=data.map((d,i)=>{
+    const frac=Math.max(0,d.value||0)/total;
+    const a1=a0+frac*Math.PI*2;
+    const large=frac>.5?1:0;
+    const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0);
+    const x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    const lr=r*.65;
+    const ma=(a0+a1)/2;
+    const lx=cx+lr*Math.cos(ma), ly=cy+lr*Math.sin(ma);
+    const d_=`M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
+    const pct=(frac*100).toFixed(0);
+    a0=a1;
+    return {d:d_,color:colors[i%colors.length],lx,ly,pct,name:d.name,frac};
+  });
+  return html`<div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap">
+    <svg viewBox="0 0 ${H} ${H}" width=${H} height=${H}>
+      ${slices.map((s,i)=>html`<path key=${i} d=${s.d} fill=${s.color} stroke="var(--bg2)" stroke-width="2"/>`)}
+      ${showLabels&&slices.filter(s=>s.frac>.08).map((s,i)=>html`<text key=${i} x=${s.lx} y=${s.ly} text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="700" fill="#fff" style="pointer-events:none">${s.pct}%</text>`)}
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:4px;font-size:.75rem">
+      ${slices.map((s,i)=>html`<div key=${i} style="display:flex;align-items:center;gap:6px">
+        <div style="width:10px;height:10px;border-radius:2px;background:${s.color}"></div>
+        <span style="color:var(--txt2)">${s.name} · ${s.pct}%</span>
+      </div>`)}
+    </div>
+  </div>`;
+}
+
+function Avt({child,lg}){
+  const sz=lg?'width:52px;height:52px;font-size:1.8rem':'width:40px;height:40px;font-size:1.4rem';
+  return html`<div style="${sz};border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${child.color}22;border:2px solid ${child.color}">${child.avatar}</div>`;
+}
+
+// ─── Calculator ─────────────────────────────────────────────────────────────
+function Calculator({onClose}){
+  const [expr,setExpr]=useState('');
+  const [disp,setDisp]=useState('0');
+  const [fresh,setFresh]=useState(false);
+
+  function press(k){
+    if(k==='C'){ setExpr(''); setDisp('0'); setFresh(false); return; }
+    if(k==='⌫'){ const s=disp.slice(0,-1)||'0'; setDisp(s); return; }
+    if(k==='='){
+      try{
+        const r=Function('"use strict";return('+disp+')')();
+        const s=isFinite(r)?String(parseFloat(r.toFixed(8))):'Erro';
+        setExpr(disp+' =');
+        setDisp(s);
+        setFresh(true);
+      } catch{ setDisp('Erro'); setFresh(true); }
+      return;
+    }
+    const isNum = /[0-9.]/.test(k);
+    if(fresh&&isNum){ setDisp(k); setFresh(false); return; }
+    if(disp==='0'&&isNum&&k!=='.'){ setDisp(k); return; }
+    if(disp==='Erro'){ setDisp(k); setFresh(false); return; }
+    setDisp(disp+k);
+    setFresh(false);
+  }
+
+  const btns=[
+    {l:'C',cls:'clr'},{l:'⌫',cls:'op'},{l:'(',cls:'op'},{l:')',cls:'op'},
+    {l:'7'},{l:'8'},{l:'9'},{l:'÷',v:'/',cls:'op'},
+    {l:'4'},{l:'5'},{l:'6'},{l:'×',v:'*',cls:'op'},
+    {l:'1'},{l:'2'},{l:'3'},{l:'-',cls:'op'},
+    {l:'0'},{l:'.'},{l:'=',cls:'eq'},{l:'+',cls:'op'},
+  ];
+
+  return html`
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end">
+      <div style="width:100%;max-width:420px;margin:0 auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <p style="font-weight:700;font-size:1rem">🔢 Calculadora</p>
+          <button onClick=${onClose} style="background:var(--border);border:none;padding:6px 12px;border-radius:8px;font-size:.85rem;cursor:pointer">Fechar</button>
+        </div>
+        <div class="calc-display">
+          <div class="expr">${expr}</div>
+          <div class="result">${disp}</div>
+        </div>
+        <div class="calc-grid">
+          ${btns.map(b=>html`<button key=${b.l} class="calc-btn ${b.cls||''}" onClick=${()=>press(b.v||b.l)}>${b.l}</button>`)}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─── Expense Journal ─────────────────────────────────────────────────────────
+function ExpenseJournal({child,onAdd,onRemove}){
+  const [desc,setDesc]=useState('');
+  const [val,setVal]=useState('');
+  const [cat,setCat]=useState('Alimentação');
+  const [envelope,setEnvelope]=useState('gastar');
+  const envs=[{k:'gastar',i:'💸',l:'Gastar',c:'var(--blue)'},{k:'guardar',i:'🐷',l:'Guardar',c:'var(--green)'},{k:'sonho',i:'⭐',l:'Sonho',c:'var(--gold)'}];
+
+  function submit(e){ e.preventDefault();
+    if(FORBID.some(f=>desc.toLowerCase().includes(f))){ alert('🚫 Cigarro, bebidas alcoólicas e similares são proibidos!'); return; }
+    if(!desc.trim()||!val) return;
+    onAdd({desc:desc.trim(),val:parseFloat(val),cat,envelope,date:today()});
+    setDesc(''); setVal('');
+  }
+
+  const all=[...child.weeks.flatMap(w=>w.expenses||[])].sort((a,b)=>b.date.localeCompare(a.date));
+
+  return html`<div style="display:flex;flex-direction:column;gap:12px">
+    <form onsubmit=${submit} class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <p style="font-weight:700;color:var(--txt);margin:0">Registrar Gasto</p>
+      <input style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.9rem;outline:none" placeholder="O que você comprou?" value=${desc} oninput=${e=>setDesc(e.target.value)} required/>
+      <div style="display:flex;gap:8px">
+        <input style="flex:1;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.9rem;outline:none" type="number" placeholder="Valor R$" value=${val} oninput=${e=>setVal(e.target.value)} step="0.01" min="0.01" required/>
+        <select style="border:1px solid var(--border);border-radius:10px;padding:10px 8px;font-size:.85rem" value=${cat} onchange=${e=>setCat(e.target.value)}>
+          ${CATS.map(c=>html`<option value=${c}>${c}</option>`)}
+        </select>
+      </div>
+      <div>
+        <p style="font-size:.7rem;font-weight:700;color:var(--txt2);margin:0 0 6px">Tirar de qual envelope?</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          ${envs.map(e=>html`<button key=${e.k} type="button" onClick=${()=>setEnvelope(e.k)}
+            style="padding:10px;border-radius:10px;border:2px solid ${envelope===e.k?e.c:'var(--border)'};background:${envelope===e.k?e.c:'var(--bg2)'};color:${envelope===e.k?'#fff':'var(--txt)'};font-weight:700;font-size:.8rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <span style="font-size:1.1rem">${e.i}</span><span>${e.l}</span>
+          </button>`)}
+        </div>
+      </div>
+      <button type="submit" style="width:100%;padding:11px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:.9rem;border:none;cursor:pointer">Registrar 💸</button>
+    </form>
+    ${!all.length&&html`<p style="text-align:center;color:var(--txt3);padding:20px 0;font-size:.9rem">Nenhum gasto ainda.</p>`}
+    ${all.map((e,i)=>{ const env=envs.find(x=>x.k===(e.envelope||'gastar'))||envs[0]; return html`
+      <div key=${e.id||i} class="card" style="padding:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:4px;height:40px;border-radius:2px;background:${CATCOL[e.cat]||'#888'};flex-shrink:0"></div>
+        <div style="flex:1;min-width:0">
+          <p style="font-size:.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.desc}</p>
+          <p style="font-size:.72rem;color:var(--txt3)">${env.i} ${env.l} · ${e.cat} · ${e.date}</p>
+        </div>
+        <span style="font-weight:700;color:var(--red);font-size:.875rem;white-space:nowrap">-${fmt(e.val)}</span>
+        ${onRemove&&e.id&&html`<button onClick=${()=>onRemove(e.id)} title="Remover" style="background:var(--red-t);border:none;padding:6px 8px;border-radius:6px;font-size:.8rem;color:var(--red-d);cursor:pointer">🗑</button>`}
+      </div>`;})}
+  </div>`;
+}
+
+// ─── Blind Spots ─────────────────────────────────────────────────────────────
+function BlindSpots({child}){
+  const all=child.weeks.flatMap(w=>w.expenses||[]);
+  if(!all.length) return html`<p style="color:var(--txt3);font-size:.875rem;text-align:center;padding:20px 0">Nenhum gasto registrado ainda.</p>`;
+  const bycat={};
+  all.forEach(e=>{ bycat[e.cat]=(bycat[e.cat]||0)+e.val; });
+  const sorted=Object.entries(bycat).sort((a,b)=>b[1]-a[1]);
+  const total=all.reduce((a,e)=>a+e.val,0);
+  const [topC,topV]=sorted[0];
+  const gastEnv=child.allocation.gastar*child.weeks.length;
+  return html`<div style="display:flex;flex-direction:column;gap:10px">
+    <div style="background:var(--gold-p);border:1px solid var(--gold-b);border-radius:12px;padding:12px">
+      <p style="font-size:.875rem;font-weight:700;color:var(--gold-d)">⚠️ Ponto Cego Principal</p>
+      <p style="font-size:.875rem;color:var(--gold-dd);margin-top:4px"><strong>${((topV/total)*100).toFixed(0)}%</strong> dos gastos em <strong>${topC}</strong> (${fmt(topV)}). Valeu a pena?</p>
+    </div>
+    ${total>gastEnv&&html`<div style="background:var(--red-p);border:1px solid var(--red-b);border-radius:12px;padding:12px">
+      <p style="font-size:.875rem;font-weight:700;color:var(--red-dd)">🚨 Gastos acima do envelope Gastar!</p>
+      <p style="font-size:.875rem;color:var(--red-d);margin-top:4px">Você registrou ${fmt(total)} mas o envelope é ${fmt(gastEnv)}.</p>
+    </div>`}
+    ${sorted.map(([cat,val])=>html`
+      <div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+        <div style="width:10px;height:10px;border-radius:50%;background:${CATCOL[cat]||'#888'};flex-shrink:0"></div>
+        <span style="font-size:.875rem;color:var(--txt);flex:1">${cat}</span>
+        <span style="font-size:.875rem;font-weight:700">${fmt(val)}</span>
+        <span style="font-size:.75rem;color:var(--txt3);width:30px;text-align:right">${((val/total)*100).toFixed(0)}%</span>
+      </div>`)}
+  </div>`;
+}
+
+// ─── Week allocation form (used by child dashboard and parent admin) ──────────
+function WeekForm({child,onSubmit,onCancel}){
+  const [alloc,setAlloc]=useState({...(child.allocation||{gastar:0,guardar:0,sonho:0})});
+  const sum=alloc.gastar+alloc.guardar+alloc.sonho;
+  const ok=Math.abs(sum-WEEKLY)<.01;
+  return html`<div class="overlay">
+    <div style="width:100%;max-width:420px;margin:0 auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p style="font-weight:700;font-size:1.05rem;margin:0">🎯 Nova Semanada de ${child.name}</p>
+        <button onClick=${onCancel} style="background:var(--border);border:none;padding:6px 12px;border-radius:8px;font-size:.85rem;cursor:pointer">Fechar</button>
+      </div>
+      <p style="font-size:.8rem;color:var(--txt2);margin:0;line-height:1.4">Divida os <strong>R$ ${WEEKLY}</strong> entre Gastar, Guardar e Sonho do jeito que você quiser. A soma dos 3 precisa fechar em R$ ${WEEKLY}.</p>
+      ${[{k:'gastar',i:'💸',c:'var(--blue)',l:'Gastar',d:'dinheiro pra usar na semana'},{k:'guardar',i:'🐷',c:'var(--green)',l:'Guardar',d:'poupança (rende 20% a cada 4 semanas)'},{k:'sonho',i:'⭐',c:'var(--gold)',l:'Sonho',d:'para o seu sonho (dobra todo mês!)'}].map(e=>html`
+        <div key=${e.k} style="background:var(--bg3);border-radius:10px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <span style="font-weight:700;color:${e.c};font-size:.9rem">${e.i} ${e.l}</span>
+            <span style="font-weight:700;color:${e.c};font-size:1rem">${fmt(alloc[e.k])}</span>
+          </div>
+          <p style="font-size:.68rem;color:var(--txt3);margin:2px 0 6px">${e.d}</p>
+          <input type="range" min="0" max=${WEEKLY} step="0.5" value=${alloc[e.k]}
+            oninput=${ev=>setAlloc(p=>({...p,[e.k]:parseFloat(ev.target.value)}))}
+            style="accent-color:${e.c};width:100%"/>
+        </div>`)}
+      <div style="text-align:center;padding:10px;border-radius:10px;font-weight:700;font-size:.9rem;background:${ok?'var(--green-t)':'var(--red-t)'};color:${ok?'var(--green-d)':'var(--red-d)'}">
+        ${ok?'✓':'⚠️'} Total: ${fmt(sum)} / ${fmt(WEEKLY)}
+      </div>
+      <button onClick=${()=>ok&&onSubmit(alloc)} disabled=${!ok}
+        style="width:100%;padding:14px;border-radius:10px;background:${ok?'var(--green)':'var(--border)'};color:${ok?'#fff':'var(--txt3)'};font-weight:700;font-size:.95rem;border:none;cursor:${ok?'pointer':'not-allowed'}">
+        ${ok?'Registrar Semana ✅':'Ajuste até fechar R$ 25'}
+      </button>
+    </div>
+  </div>`;
+}
+
+// ─── Child Dashboard ─────────────────────────────────────────────────────────
+function ChildDashboard({child,onAddExpense,onRemoveExpense,onAddWeek,dark,onDark}){
+  const [tab,setTab]=useState('visao');
+  const [showCalc,setShowCalc]=useState(false);
+  const [showWeekForm,setShowWeekForm]=useState(false);
+
+  const gT=totalGastar(child);
+  const sT=totalGuardar(child);
+  const dT=totalSonho(child);
+  const childExtras=(child.extras||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const dPct=child.dreamPrice>0?Math.min(100,(dT/child.dreamPrice)*100):0;
+  const chartData=child.weeks.map(w=>({name:w.label,Gastar:w.gastar,Guardar:w.guardar+(w.bonus||0),Sonho:w.sonho}));
+  const pie=[{name:'Gastar',value:gT},{name:'Guardar',value:sT},{name:'Sonho',value:dT}];
+  const PC=['#3B82F6','#22C55E','#F59E0B'];
+  const allExp=child.weeks.flatMap(w=>w.expenses||[]);
+  const byCat={};
+  allExp.forEach(e=>{byCat[e.cat]=(byCat[e.cat]||0)+e.val;});
+  const spendPie=Object.entries(byCat).map(([name,value])=>({name,value}));
+  const tabs=[{id:'visao',l:'📊 Visão'},{id:'gastos',l:'💸 Gastos'},{id:'sonho',l:'⭐ Sonho'},{id:'cegos',l:'🔍 Análise'}];
+
+  return html`<div style="min-height:100vh;background:var(--bg);display:flex;flex-direction:column">
+    ${showCalc&&html`<${Calculator} onClose=${()=>setShowCalc(false)}/>`}
+    ${showWeekForm&&html`<${WeekForm} child=${child} onCancel=${()=>setShowWeekForm(false)}
+      onSubmit=${alloc=>{onAddWeek(child.id,alloc);setShowWeekForm(false);}}/>`}
+    <!-- Header -->
+    <div style="position:sticky;top:0;z-index:10;background:var(--bg2);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <a href="#home" class="back-btn">←</a>
+      <${Avt} child=${child}/>
+      <div style="flex:1;min-width:0">
+        <p style="font-weight:700;font-size:1.1rem;margin:0">${child.name}</p>
+        <p style="font-size:.72rem;color:var(--txt2);margin:0">${child.age} anos · ${child.weeks.length} semanas</p>
+      </div>
+      <button onClick=${()=>setShowCalc(true)} style="background:var(--blue-p);border:none;padding:8px 12px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--blue);cursor:pointer">🔢</button>
+      <button onClick=${onDark} style="background:var(--border);border:none;padding:8px 10px;border-radius:10px;font-size:.85rem;cursor:pointer">${dark?'☀️':'🌙'}</button>
+      <div style="text-align:right">
+        <p style="font-size:.72rem;color:var(--txt2);margin:0">Poupado</p>
+        <p style="font-weight:700;color:var(--green);margin:0">${fmt(sT+dT)}</p>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div style="position:sticky;top:60px;z-index:9;display:flex;border-bottom:1px solid var(--border);background:var(--bg2);overflow-x:auto">
+      ${tabs.map(t=>html`<button key=${t.id} onClick=${()=>setTab(t.id)}
+        style="padding:12px;font-size:.85rem;white-space:nowrap;flex-shrink:0;background:none;border:none;cursor:pointer"
+        class="${tab===t.id?'tab-a':'tab-i'}">${t.l}</button>`)}
+    </div>
+    <!-- Content -->
+    <div style="flex:1;overflow-y:auto;padding:16px;max-width:720px;margin:0 auto;width:100%;padding-bottom:40px">
+
+      ${tab==='visao'&&html`<div style="display:flex;flex-direction:column;gap:14px">
+        <!-- Launch new week CTA -->
+        <button onClick=${()=>setShowWeekForm(true)} style="background:linear-gradient(135deg,${child.color},var(--green));color:#fff;border:none;padding:16px;border-radius:14px;font-weight:700;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+          🎯 Lançar Nova Semanada
+        </button>
+        <!-- Envelopes -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          ${[{i:'💸',l:'Gastar',v:gT,cls:'env-g',c:'var(--blue)'},{i:'🐷',l:'Guardar',v:sT,cls:'env-s',c:'var(--green)'},{i:'⭐',l:'Sonho',v:dT,cls:'env-d',c:'var(--gold)'}].map(e=>html`
+            <div class="card ${e.cls}" style="padding:12px;text-align:center">
+              <p style="font-size:1.3rem;margin:0">${e.i}</p>
+              <p style="font-size:.72rem;color:var(--txt2);font-weight:600;margin:4px 0 0">${e.l}</p>
+              <p style="font-weight:700;font-size:.875rem;color:${e.c};margin:2px 0 0">${fmt(e.v)}</p>
+            </div>`)}
+        </div>
+        <!-- Bar chart -->
+        <div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 12px">Evolução Semanal</p>
+          <${BarChartSVG} data=${chartData} keys=${['Gastar','Guardar','Sonho']} colors=${['#3B82F6','#22C55E','#F59E0B']} h=${170}/>
+          <div style="display:flex;gap:16px;justify-content:center;margin-top:8px">
+            ${[['var(--blue)','Gastar'],['var(--green)','Guardar'],['var(--gold)','Sonho']].map(([c,l])=>html`
+              <div style="display:flex;align-items:center;gap:4px">
+                <div style="width:8px;height:8px;border-radius:50%;background:${c}"></div>
+                <span style="font-size:.72rem;color:var(--txt2)">${l}</span>
+              </div>`)}
+          </div>
+        </div>
+        <!-- Pie -->
+        <div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 8px">Divisão Total</p>
+          <${PieChartSVG} data=${pie} colors=${PC} h=${160}/>
+        </div>
+        <!-- Extras (presentes/depósitos) -->
+        ${childExtras.length>0&&html`<div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 8px">🎁 Dinheiro Extra Recebido</p>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${childExtras.map((x,i)=>html`
+              <div key=${i} style="background:var(--bg3);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px">
+                <span style="font-size:1.1rem">${x.envelope==='sonho'?'⭐':x.envelope==='guardar'?'🐷':'💸'}</span>
+                <div style="flex:1;min-width:0">
+                  <p style="font-size:.8rem;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.desc||'Extra'}</p>
+                  <p style="font-size:.68rem;color:var(--txt3);margin:0">${x.date||''}</p>
+                </div>
+                <span style="font-weight:700;color:var(--green);font-size:.85rem;white-space:nowrap">+${fmt(x.val)}</span>
+              </div>`)}
+          </div>
+        </div>`}
+        <!-- History -->
+        <div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 12px">Histórico de Semanas</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${[...child.weeks].reverse().map((w,i)=>html`
+              <div key=${i} style="background:var(--bg3);border-radius:10px;padding:8px 10px">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+                  <span style="font-size:.72rem;font-weight:700;color:var(--txt2);width:42px">${w.label}</span>
+                  <span class="pill" style="background:var(--blue-t);color:var(--blue-d)">💸 ${fmt(w.gastar)}</span>
+                  <span class="pill" style="background:var(--green-t);color:var(--green-d)">🐷 ${fmt(w.guardar)}</span>
+                  <span class="pill" style="background:var(--gold-t);color:var(--gold-d)">⭐ ${fmt(w.sonho)}</span>
+                  ${w.bonus>0&&html`<span class="badge" style="background:var(--green-t);color:var(--green-d)">+${fmt(w.bonus)}</span>`}
+                </div>
+              </div>`)}
+          </div>
+        </div>
+      </div>`}
+
+      ${tab==='gastos'&&html`<${ExpenseJournal} child=${child} onAdd=${e=>onAddExpense(child.id,e)} onRemove=${id=>onRemoveExpense(child.id,id)}/>`}
+
+      ${tab==='sonho'&&html`<div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="overflow:hidden">
+          <div style="position:relative;height:190px;background:var(--border)">
+            <img src=${child.dreamImage} alt=${child.dreamTitle} style="width:100%;height:100%;object-fit:cover" onerror=${e=>{e.target.style.display='none'}}/>
+            ${dPct>=100&&html`<div style="position:absolute;inset:0;background:rgba(245,158,11,.85);display:flex;align-items:center;justify-content:center">
+              <div style="text-align:center;color:#fff"><p style="font-size:2.5rem;margin:0">🎉</p><p style="font-weight:700;font-size:1.1rem;margin:4px 0 0">Meta Alcançada!</p></div>
+            </div>`}
+          </div>
+          <div style="padding:16px">
+            <p style="font-weight:700;font-size:1.2rem;margin:0">${child.dreamTitle}</p>
+            <p style="font-size:.875rem;color:var(--txt2);margin:4px 0 0">Meta: ${fmt(child.dreamPrice)}</p>
+            <div style="margin-top:12px">
+              <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--txt2);margin-bottom:4px">
+                <span>Guardado: ${fmt(dT)}</span><span>${dPct.toFixed(0)}%</span>
+              </div>
+              <${PBar} value=${dT} max=${child.dreamPrice} color="var(--gold)"/>
+            </div>
+            ${dPct<100&&html`<p style="font-size:.75rem;color:var(--txt3);margin-top:6px">Faltam ${fmt(child.dreamPrice-dT)} 🚀</p>`}
+          </div>
+        </div>
+        <div class="card" style="padding:16px;background:var(--gold-p);border:1px solid var(--gold-b)">
+          <p style="font-weight:700;font-size:.875rem;color:var(--gold-d);margin:0 0 4px">📌 Regra do Sonho</p>
+          <p style="font-size:.875rem;color:var(--gold-dd);margin:0">A cada mês, seu pai/mãe <strong>dobra</strong> o valor guardado aqui. Quanto mais você guardar, mais rápido realiza o sonho! ⭐</p>
+        </div>
+        <div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 12px">Evolução do Sonho</p>
+          <${LineChartSVG} data=${child.weeks.map(w=>({name:w.label,v:w.sonho}))} color="#F59E0B" h=${140}/>
+        </div>
+      </div>`}
+
+      ${tab==='cegos'&&html`<div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:16px">
+          <p style="font-weight:700;color:var(--txt);margin:0 0 12px">🔍 Análise dos Gastos</p>
+          <${BlindSpots} child=${child}/>
+        </div>
+        ${spendPie.length>0&&html`<div class="card" style="padding:16px">
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0 0 8px">Para onde vai o dinheiro</p>
+          <${PieChartSVG} data=${spendPie} colors=${spendPie.map(e=>CATCOL[e.name]||'#888')} h=${180}/>
+        </div>`}
+        <div class="card" style="padding:16px;background:var(--blue-p);border:1px solid var(--blue-b)">
+          <p style="font-weight:700;font-size:.875rem;color:var(--blue-d);margin:0 0 4px">💡 Dica do Cerbasi</p>
+          <p style="font-size:.875rem;color:var(--blue-d);margin:0">
+            ${dT/Math.max(gT+dT,1)<0.2
+              ?'Você está guardando pouco para o seu sonho. Tente aumentar um pouquinho!'
+              :'Excelente equilíbrio! Continue com esse ritmo de poupança. 👏'}
+          </p>
+        </div>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+// ─── Saldos Tab (extras / depósitos externos) ───────────────────────────────
+function SaldosTab({state,onAdd,onUpdate,onRemove}){
+  const [form,setForm]=useState({cid:state.children[0].id,envelope:'guardar',desc:'',val:'',date:today(),type:'deposit'});
+  const [editing,setEditing]=useState(null); // {cid,xid}
+  const [editBuf,setEditBuf]=useState(null);
+  const envs=[{k:'guardar',i:'🐷',l:'Guardar',c:'var(--green)'},{k:'sonho',i:'⭐',l:'Sonho',c:'var(--gold)'},{k:'gastar',i:'💸',l:'Gastar',c:'var(--blue)'}];
+
+  function submit(e){ e.preventDefault();
+    const v=parseFloat(form.val);
+    if(!isFinite(v)||v<=0){ alert('Valor inválido (digite um número positivo)'); return; }
+    const signed=form.type==='debit'?-v:v;
+    const defaultDesc=form.type==='debit'?'Ajuste/Débito':'Depósito';
+    onAdd(form.cid,{envelope:form.envelope,desc:form.desc.trim()||defaultDesc,val:signed,date:form.date||today()});
+    setForm({...form,desc:'',val:''});
+  }
+  function startEdit(cid,x){ setEditing({cid,xid:x.id}); setEditBuf({...x,type:(x.val<0?'debit':'deposit'),val:Math.abs(x.val)}); }
+  function saveEdit(){
+    const v=parseFloat(editBuf.val);
+    if(!isFinite(v)||v<=0){ alert('Valor inválido (digite um número positivo)'); return; }
+    const signed=editBuf.type==='debit'?-v:v;
+    onUpdate(editing.cid,editing.xid,{envelope:editBuf.envelope,desc:editBuf.desc,val:signed,date:editBuf.date});
+    setEditing(null); setEditBuf(null);
+  }
+
+  return html`<div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card" style="padding:16px;background:var(--blue-p);border:1px solid var(--blue-b)">
+      <p style="font-weight:700;color:var(--blue-d);font-size:.875rem;margin:0 0 4px">💡 Saldos extras</p>
+      <p style="font-size:.8rem;color:var(--blue-d);margin:0;line-height:1.4">Use aqui para lançar o que as crianças <strong>já tinham poupado</strong> antes do app, ou dinheiro recebido de parentes (aniversário, Natal). O valor entra direto no envelope escolhido e soma no total.</p>
+    </div>
+
+    <form onsubmit=${submit} class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <p style="font-weight:700;font-size:.95rem;margin:0">${form.type==='debit'?'➖ Novo Débito/Ajuste':'➕ Novo Depósito'}</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button type="button" onClick=${()=>setForm({...form,type:'deposit'})} style="padding:10px;border-radius:10px;border:2px solid ${form.type==='deposit'?'var(--green)':'var(--border)'};background:${form.type==='deposit'?'var(--green)':'var(--bg2)'};color:${form.type==='deposit'?'#fff':'var(--txt)'};font-weight:700;font-size:.85rem;cursor:pointer">➕ Depósito</button>
+        <button type="button" onClick=${()=>setForm({...form,type:'debit'})} style="padding:10px;border-radius:10px;border:2px solid ${form.type==='debit'?'var(--red)':'var(--border)'};background:${form.type==='debit'?'var(--red)':'var(--bg2)'};color:${form.type==='debit'?'#fff':'var(--txt)'};font-weight:700;font-size:.85rem;cursor:pointer">➖ Débito/Ajuste</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Criança</label>
+          <select value=${form.cid} onchange=${e=>setForm({...form,cid:e.target.value})} style="width:100%">
+            ${state.children.map(c=>html`<option key=${c.id} value=${c.id}>${c.avatar} ${c.name}</option>`)}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Envelope</label>
+          <select value=${form.envelope} onchange=${e=>setForm({...form,envelope:e.target.value})} style="width:100%">
+            ${envs.map(e=>html`<option key=${e.k} value=${e.k}>${e.i} ${e.l}</option>`)}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Descrição</label>
+        <input value=${form.desc} oninput=${e=>setForm({...form,desc:e.target.value})} placeholder=${form.type==='debit'?'ex: Corrigir lançamento errado':'ex: Presente do Vovô'} style="width:100%"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" value=${form.val} oninput=${e=>setForm({...form,val:e.target.value})} placeholder="0,00" required style="width:100%"/>
+        </div>
+        <div>
+          <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Data</label>
+          <input type="date" value=${form.date} oninput=${e=>setForm({...form,date:e.target.value})} style="width:100%"/>
+        </div>
+      </div>
+      <button type="submit" style="padding:12px;border-radius:10px;background:${form.type==='debit'?'var(--red)':'var(--green)'};color:#fff;font-weight:700;font-size:.9rem;border:none;cursor:pointer">${form.type==='debit'?'Debitar ➖':'Adicionar 💰'}</button>
+    </form>
+
+    ${state.children.map(c=>{
+      const xs=(c.extras||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      const sumG=extrasSum(c,'guardar'), sumS=extrasSum(c,'sonho'), sumX=extrasSum(c,'gastar');
+      return html`<div key=${c.id} class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <${Avt} child=${c}/>
+          <p style="font-weight:700;margin:0;flex:1">${c.name}</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+          <div style="background:var(--blue-p);border-radius:8px;padding:8px;text-align:center">
+            <p style="font-size:.65rem;color:var(--blue-d);font-weight:700;margin:0">💸 Gastar</p>
+            <p style="font-size:.85rem;font-weight:700;color:var(--blue-d);margin:2px 0 0">${fmt(totalGastar(c))}</p>
+            ${sumX>0&&html`<p style="font-size:.62rem;color:var(--txt3);margin:0">extras ${fmt(sumX)}</p>`}
+          </div>
+          <div style="background:var(--green-p);border-radius:8px;padding:8px;text-align:center">
+            <p style="font-size:.65rem;color:var(--green-d);font-weight:700;margin:0">🐷 Guardar</p>
+            <p style="font-size:.85rem;font-weight:700;color:var(--green-d);margin:2px 0 0">${fmt(totalGuardar(c))}</p>
+            ${sumG>0&&html`<p style="font-size:.62rem;color:var(--txt3);margin:0">extras ${fmt(sumG)}</p>`}
+          </div>
+          <div style="background:var(--gold-p);border-radius:8px;padding:8px;text-align:center">
+            <p style="font-size:.65rem;color:var(--gold-d);font-weight:700;margin:0">⭐ Sonho</p>
+            <p style="font-size:.85rem;font-weight:700;color:var(--gold-d);margin:2px 0 0">${fmt(totalSonho(c))}</p>
+            ${sumS>0&&html`<p style="font-size:.62rem;color:var(--txt3);margin:0">extras ${fmt(sumS)}</p>`}
+          </div>
+        </div>
+        ${xs.length===0
+          ?html`<p style="font-size:.8rem;color:var(--txt3);text-align:center;padding:8px 0;margin:0">Nenhum depósito extra cadastrado.</p>`
+          :html`<div style="display:flex;flex-direction:column;gap:6px">
+            ${xs.map(x=>{
+              const isEd=editing&&editing.cid===c.id&&editing.xid===x.id;
+              if(isEd) return html`<div key=${x.id} style="background:var(--bg3);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <button type="button" onClick=${()=>setEditBuf({...editBuf,type:'deposit'})} style="padding:8px;border-radius:8px;border:2px solid ${editBuf.type==='deposit'?'var(--green)':'var(--border)'};background:${editBuf.type==='deposit'?'var(--green)':'var(--bg2)'};color:${editBuf.type==='deposit'?'#fff':'var(--txt)'};font-weight:700;font-size:.75rem;cursor:pointer">➕ Depósito</button>
+                  <button type="button" onClick=${()=>setEditBuf({...editBuf,type:'debit'})} style="padding:8px;border-radius:8px;border:2px solid ${editBuf.type==='debit'?'var(--red)':'var(--border)'};background:${editBuf.type==='debit'?'var(--red)':'var(--bg2)'};color:${editBuf.type==='debit'?'#fff':'var(--txt)'};font-weight:700;font-size:.75rem;cursor:pointer">➖ Débito</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <select value=${editBuf.envelope} onchange=${e=>setEditBuf({...editBuf,envelope:e.target.value})}>
+                    ${envs.map(e=>html`<option key=${e.k} value=${e.k}>${e.i} ${e.l}</option>`)}
+                  </select>
+                  <input type="date" value=${editBuf.date||''} oninput=${e=>setEditBuf({...editBuf,date:e.target.value})}/>
+                </div>
+                <input value=${editBuf.desc||''} oninput=${e=>setEditBuf({...editBuf,desc:e.target.value})} placeholder="Descrição"/>
+                <input type="number" step="0.01" min="0.01" value=${editBuf.val} oninput=${e=>setEditBuf({...editBuf,val:e.target.value})} placeholder="Valor"/>
+                <div style="display:flex;gap:6px">
+                  <button onClick=${saveEdit} style="flex:1;padding:8px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer">Salvar</button>
+                  <button onClick=${()=>{setEditing(null);setEditBuf(null);}} style="flex:1;padding:8px;border:none;border-radius:8px;background:var(--border);color:var(--txt);font-weight:700;font-size:.8rem;cursor:pointer">Cancelar</button>
+                </div>
+              </div>`;
+              const env=envs.find(e=>e.k===x.envelope)||envs[0];
+              const isDebit=x.val<0;
+              return html`<div key=${x.id} style="background:var(--bg3);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px">
+                <span style="font-size:1.1rem">${env.i}</span>
+                <div style="flex:1;min-width:0">
+                  <p style="font-size:.85rem;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.desc||(isDebit?'Ajuste/Débito':'Depósito')}</p>
+                  <p style="font-size:.68rem;color:var(--txt3);margin:0">${env.l} · ${x.date||''}</p>
+                </div>
+                <span style="font-weight:700;color:${isDebit?'var(--red)':env.c};font-size:.85rem;white-space:nowrap">${isDebit?'−':'+'}${fmt(Math.abs(x.val))}</span>
+                <button onClick=${()=>startEdit(c.id,x)} style="background:var(--border);border:none;padding:5px 8px;border-radius:6px;font-size:.75rem;cursor:pointer">✏️</button>
+                <button onClick=${()=>onRemove(c.id,x.id)} style="background:var(--red-t);border:none;padding:5px 8px;border-radius:6px;font-size:.75rem;color:var(--red-d);cursor:pointer">🗑</button>
+              </div>`;
+            })}
+          </div>`}
+      </div>`;
+    })}
+  </div>`;
+}
+
+// ─── Parent Lock (PIN setup / unlock) ───────────────────────────────────────
+function ParentLock({pinHash,onUnlock,onSetPin}){
+  const [pin,setPin]=useState('');
+  const [confirm,setConfirm]=useState('');
+  const [err,setErr]=useState('');
+  const creating=!pinHash;
+
+  function submit(e){ e.preventDefault(); setErr('');
+    if(creating){
+      if(pin.length<4){ setErr('PIN precisa ter pelo menos 4 dígitos'); return; }
+      if(pin!==confirm){ setErr('Os PINs não coincidem'); return; }
+      onSetPin(pin);
+    }else{
+      if(hashPin(pin)!==pinHash){ setErr('PIN incorreto'); setPin(''); return; }
+      onUnlock();
+    }
+  }
+
+  return html`<div style="min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="card" style="padding:24px;max-width:380px;width:100%">
+      <a href="#home" class="back-btn" style="display:inline-block;margin-bottom:4px">←</a>
+      <p style="font-size:3rem;text-align:center;margin:4px 0 0">🔒</p>
+      <p style="text-align:center;font-weight:700;font-size:1.2rem;margin:8px 0 4px">Área dos Pais</p>
+      <p style="text-align:center;font-size:.85rem;color:var(--txt2);margin:0 0 16px">
+        ${creating?'Crie um PIN para proteger essa área':'Digite seu PIN para continuar'}
+      </p>
+      <form onsubmit=${submit} style="display:flex;flex-direction:column;gap:10px">
+        <input type="password" inputmode="numeric" autocomplete="off" autofocus value=${pin}
+          oninput=${e=>setPin(e.target.value.replace(/\D/g,'').slice(0,8))}
+          placeholder="PIN" maxlength="8"
+          style="width:100%;padding:14px;font-size:1.3rem;text-align:center;letter-spacing:.4em;font-family:monospace"/>
+        ${creating&&html`<input type="password" inputmode="numeric" autocomplete="off" value=${confirm}
+          oninput=${e=>setConfirm(e.target.value.replace(/\D/g,'').slice(0,8))}
+          placeholder="Confirme o PIN" maxlength="8"
+          style="width:100%;padding:14px;font-size:1.3rem;text-align:center;letter-spacing:.4em;font-family:monospace"/>`}
+        ${err&&html`<p style="color:var(--red-d);font-size:.8rem;text-align:center;margin:0">${err}</p>`}
+        <button type="submit" class="primary-btn">${creating?'Criar PIN':'Destravar'}</button>
+      </form>
+      ${creating&&html`<p style="font-size:.7rem;color:var(--txt3);margin:12px 0 0;line-height:1.4;text-align:center">
+        💡 Use 4 a 8 dígitos. Esse PIN fica salvo na nuvem da família e protege o painel dos Pais.
+      </p>`}
+    </div>
+  </div>`;
+}
+
+// ─── Parent Admin ─────────────────────────────────────────────────────────────
+function ParentAdmin({state,setState,dark,onDark,onLock,onChangePin}){
+  const [tab,setTab]=useState('perfil');
+  const [sel,setSel]=useState(state.children[0].id);
+  const [alloc,setAlloc]=useState({...state.children[0].allocation});
+
+  function updateChild(id,patch){
+    setState(prev=>({...prev,children:prev.children.map(c=>c.id===id?{...c,...patch}:c)}));
+  }
+  function resetChild(id){
+    if(!confirm('Zerar semanas e gastos dessa criança? (Nome, idade e sonho são mantidos)')) return;
+    setState(prev=>({...prev,children:prev.children.map(c=>c.id===id?{...c,weeks:[]}:c)}));
+  }
+  function addExtra(cid,extra){
+    setState(prev=>({...prev,children:prev.children.map(c=>c.id===cid?{...c,extras:[...(c.extras||[]),{id:uid(),...extra}]}:c)}));
+  }
+  function updateExtra(cid,xid,patch){
+    setState(prev=>({...prev,children:prev.children.map(c=>c.id!==cid?c:{...c,extras:(c.extras||[]).map(x=>x.id===xid?{...x,...patch}:x)})}));
+  }
+  function removeExtra(cid,xid){
+    if(!confirm('Remover esse depósito?')) return;
+    setState(prev=>({...prev,children:prev.children.map(c=>c.id!==cid?c:{...c,extras:(c.extras||[]).filter(x=>x.id!==xid)})}));
+  }
+
+  function applyBonus(id,type){
+    const curWeek=seasonWeekNum(state.seasonStart);
+    setState(prev=>({...prev,children:prev.children.map(c=>{
+      if(c.id!==id) return c;
+      const ws=[...c.weeks]; if(!ws.length) return c;
+      const last={...ws[ws.length-1]};
+      const patch={};
+      if(type==='guardar'){
+        const tot=totalGuardar(c);
+        last.bonus=(last.bonus||0)+tot*0.2;
+        patch.bonusGuardarAt=curWeek;
+      } else {
+        const tot=totalSonho(c);
+        last.sonhoBonus=(last.sonhoBonus||0)+tot;
+        patch.bonusSonhoAt=curWeek;
+      }
+      ws[ws.length-1]=last;
+      return {...c,...patch,weeks:ws};
+    })}));
+    alert('Bônus aplicado! 🎉');
+  }
+
+  function addWeek(){
+    const sum=alloc.gastar+alloc.guardar+alloc.sonho;
+    if(Math.abs(sum-WEEKLY)>0.01){ alert(`Soma deve ser R$ ${WEEKLY}. Atual: R$ ${sum.toFixed(2)}`); return; }
+    const lbl=seasonWLabel(state.seasonStart);
+    setState(prev=>({...prev,children:prev.children.map(c=>{
+      if(c.id!==sel) return c;
+      return {...c,allocation:{...alloc},weeks:[...c.weeks,{label:lbl,...alloc,bonus:0,expenses:[]}]};
+    })}));
+    alert('Semana registrada! 🎉');
+  }
+
+  const tG=state.children.reduce((a,c)=>a+totalGuardar(c),0);
+  const tD=state.children.reduce((a,c)=>a+totalSonho(c),0);
+  const tP=state.children.reduce((a,c)=>a+c.weeks.length*WEEKLY+extrasSum(c,'guardar')+extrasSum(c,'sonho')+extrasSum(c,'gastar'),0);
+
+  return html`<div style="min-height:100vh;background:var(--bg);display:flex;flex-direction:column">
+    <div style="position:sticky;top:0;z-index:10;background:var(--bg2);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <a href="#home" class="back-btn">←</a>
+      <div style="flex:1">
+        <p style="font-weight:700;font-size:1.1rem;margin:0">👨‍👩‍👧 Painel dos Pais</p>
+        <p style="font-size:.72rem;color:var(--txt2);margin:0">Administração da Semanada</p>
+      </div>
+      <button onClick=${onChangePin} title="Mudar PIN" style="background:var(--border);border:none;padding:8px 10px;border-radius:10px;font-size:.85rem;cursor:pointer">🔑</button>
+      <button onClick=${onLock} title="Travar" style="background:var(--border);border:none;padding:8px 10px;border-radius:10px;font-size:.85rem;cursor:pointer">🔒</button>
+      <button onClick=${onDark} style="background:var(--border);border:none;padding:8px 10px;border-radius:10px;font-size:.85rem;cursor:pointer">${dark?'☀️':'🌙'}</button>
+    </div>
+    <div style="position:sticky;top:60px;z-index:9;display:flex;border-bottom:1px solid var(--border);background:var(--bg2);overflow-x:auto">
+      ${[['perfil','👤 Perfis'],['saldos','💰 Saldos'],['bonus','🎁 Bônus'],['semana','📅 Semana'],['resumo','📈 Resumo']].map(([id,l])=>html`
+        <button key=${id} onClick=${()=>setTab(id)}
+          style="padding:12px 16px;font-size:.85rem;white-space:nowrap;flex-shrink:0;background:none;border:none;cursor:pointer"
+          class="${tab===id?'tab-a':'tab-i'}">${l}</button>`)}
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:16px;max-width:720px;margin:0 auto;width:100%;padding-bottom:40px">
+
+      ${tab==='perfil'&&html`<div style="display:flex;flex-direction:column;gap:12px">
+        ${state.children.map(c=>html`<div key=${c.id} class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <${Avt} child=${c} lg/>
+            <p style="font-weight:700;margin:0;flex:1">${c.name||'Sem nome'}</p>
+            <button onClick=${()=>resetChild(c.id)} style="background:var(--red-t);border:none;padding:6px 10px;border-radius:8px;font-size:.72rem;font-weight:700;color:var(--red-d);cursor:pointer">Zerar semanas</button>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px">
+            <div>
+              <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Nome</label>
+              <input value=${c.name} oninput=${e=>updateChild(c.id,{name:e.target.value})}
+                style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.9rem"/>
+            </div>
+            <div>
+              <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Idade</label>
+              <input type="number" min="0" max="25" value=${c.age} oninput=${e=>updateChild(c.id,{age:parseInt(e.target.value)||0})}
+                style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.9rem"/>
+            </div>
+            <div>
+              <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Avatar</label>
+              <input value=${c.avatar} oninput=${e=>updateChild(c.id,{avatar:e.target.value.slice(0,2)})}
+                placeholder="🧑"
+                style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:1.1rem;text-align:center"/>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Cor (tema)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${['#3B82F6','#EC4899','#22C55E','#F59E0B','#8B5CF6','#EF4444','#14B8A6','#F97316'].map(col=>html`
+                <button key=${col} onClick=${()=>updateChild(c.id,{color:col})}
+                  style="width:28px;height:28px;border-radius:50%;background:${col};border:${c.color===col?'3px solid var(--txt)':'2px solid var(--border)'};cursor:pointer"></button>`)}
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
+            <p style="font-size:.72rem;font-weight:700;color:var(--gold-d);margin:0 0 8px">⭐ Sonho</p>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px">
+              <div>
+                <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Nome do sonho</label>
+                <input value=${c.dreamTitle} oninput=${e=>updateChild(c.id,{dreamTitle:e.target.value})}
+                  placeholder="ex: Bicicleta"
+                  style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.9rem"/>
+              </div>
+              <div>
+                <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">Preço (R$)</label>
+                <input type="number" min="0" step="1" value=${c.dreamPrice} oninput=${e=>updateChild(c.id,{dreamPrice:parseFloat(e.target.value)||0})}
+                  style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.9rem"/>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:.7rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:3px">URL da imagem</label>
+              <input value=${c.dreamImage} oninput=${e=>updateChild(c.id,{dreamImage:e.target.value})}
+                placeholder="https://..."
+                style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.8rem"/>
+              ${c.dreamImage&&html`<img src=${c.dreamImage} alt="" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-top:8px" onerror=${e=>{e.target.style.display='none'}}/>`}
+            </div>
+          </div>
+        </div>`)}
+      </div>`}
+
+      ${tab==='resumo'&&html`<div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          ${[{l:'Total Pago',v:tP,c:'var(--txt2)',bg:'var(--bg3)'},{l:'Guardado',v:tG,c:'var(--green)',bg:'var(--green-p)'},{l:'Sonhos',v:tD,c:'var(--gold)',bg:'var(--gold-p)'}].map(x=>html`
+            <div class="card" style="padding:12px;background:${x.bg};text-align:center">
+              <p style="font-size:.72rem;color:var(--txt2);margin:0">${x.l}</p>
+              <p style="font-weight:700;font-size:.875rem;color:${x.c};margin:4px 0 0">${fmt(x.v)}</p>
+            </div>`)}
+        </div>
+        ${state.children.map(c=>{
+          const g=totalGuardar(c);
+          const s=totalSonho(c);
+          return html`<div class="card" style="padding:16px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <${Avt} child=${c} lg/>
+              <div style="flex:1"><p style="font-weight:700;margin:0">${c.name} <span style="font-size:.75rem;color:var(--txt3)">${c.age} anos</span></p><p style="font-size:.72rem;color:var(--txt3);margin:2px 0 0">${c.weeks.length} semanas</p></div>
+              <div style="text-align:right"><p style="font-size:.72rem;color:var(--txt3);margin:0">Guardado</p><p style="font-weight:700;color:var(--green);margin:0">${fmt(g)}</p></div>
+            </div>
+            <p style="font-size:.75rem;color:var(--txt2);margin:0 0 4px">Sonho: ${c.dreamTitle} — ${fmt(s)} / ${fmt(c.dreamPrice)}</p>
+            <${PBar} value=${s} max=${c.dreamPrice} color="var(--gold)"/>
+          </div>`;
+        })}
+      </div>`}
+
+      ${tab==='saldos'&&html`<${SaldosTab} state=${state} onAdd=${addExtra} onUpdate=${updateExtra} onRemove=${removeExtra}/>`}
+
+      ${tab==='bonus'&&(() => { const curW=seasonWeekNum(state.seasonStart); const r=seasonWeekRange(state.seasonStart,Math.max(1,curW)); return html`<div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:16px;background:var(--blue-p);border:1px solid var(--blue-b)">
+          <p style="font-weight:700;color:var(--blue-d);font-size:.875rem;margin:0">📅 Semana atual: <strong>S${Math.max(1,curW)}</strong> · ${fmtShortDate(r.start)} a ${fmtShortDate(r.end)}</p>
+          <p style="font-size:.72rem;color:var(--blue-d);margin:4px 0 0">Início da Semanada: ${fmtShortDate(new Date(state.seasonStart+'T00:00:00'))}/${new Date(state.seasonStart+'T00:00:00').getFullYear()}</p>
+        </div>
+        <div class="card" style="padding:16px;background:var(--green-p);border:1px solid var(--green-b)">
+          <p style="font-weight:700;color:var(--green-d);font-size:.875rem;margin:0 0 8px">📌 Regras de Bônus (a cada 4 semanas)</p>
+          <p style="font-size:.875rem;color:var(--green-dd);margin:0">🐷 <strong>Guardar:</strong> +20% sobre o total acumulado no envelope Guardar</p>
+          <p style="font-size:.875rem;color:var(--green-dd);margin:6px 0 0">⭐ <strong>Sonho:</strong> dobra (×2) o total acumulado no envelope Sonho</p>
+        </div>
+        ${state.children.map(c=>{
+          const totG=totalGuardar(c);
+          const totS=totalSonho(c);
+          const hasWeeks=c.weeks.length>0;
+          const semG=curW-(c.bonusGuardarAt||0);
+          const semS=curW-(c.bonusSonhoAt||0);
+          const gDue=hasWeeks && semG>=4;
+          const sDue=hasWeeks && semS>=4;
+          const gStatus=!hasWeeks?'Registre uma semana primeiro':(semG<=0?'Acabou de ser aplicado':`${semG} ${semG===1?'semana':'semanas'} desde o último bônus`);
+          const sStatus=!hasWeeks?'Registre uma semana primeiro':(semS<=0?'Acabou de ser aplicado':`${semS} ${semS===1?'semana':'semanas'} desde o último bônus`);
+          return html`<div key=${c.id} class="card" style="padding:16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <${Avt} child=${c}/><p style="font-weight:700;margin:0">${c.name}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;background:${gDue?'var(--green-t)':'var(--green-p)'};border:${gDue?'2px solid var(--green)':'1px solid transparent'};border-radius:10px;padding:12px">
+                <div>
+                  <p style="font-weight:700;color:var(--green-d);font-size:.875rem;margin:0">${gDue?'🔔 ':''}Bônus Guardar (+20%)</p>
+                  <p style="font-size:.75rem;color:var(--txt2);margin:2px 0 0">${gStatus}${hasWeeks?` · ${fmt(totG)} → +${fmt(totG*0.2)}`:''}</p>
+                  ${hasWeeks&&!gDue&&semG<4&&html`<p style="font-size:.7rem;color:var(--txt3);margin:2px 0 0">Falta ${4-Math.max(0,semG)} pro próximo bônus</p>`}
+                </div>
+                <button onClick=${()=>hasWeeks&&applyBonus(c.id,'guardar')} disabled=${!hasWeeks} style="background:${gDue?'var(--green)':'var(--border)'};color:${gDue?'#fff':'var(--txt2)'};font-weight:700;font-size:.8rem;padding:8px 14px;border:none;border-radius:10px;cursor:${hasWeeks?'pointer':'not-allowed'};opacity:${hasWeeks?1:.5}">Aplicar</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:${sDue?'var(--gold-t)':'var(--gold-p)'};border:${sDue?'2px solid var(--gold)':'1px solid transparent'};border-radius:10px;padding:12px">
+                <div>
+                  <p style="font-weight:700;color:var(--gold-d);font-size:.875rem;margin:0">${sDue?'🔔 ':''}Bônus Sonho (×2)</p>
+                  <p style="font-size:.75rem;color:var(--txt2);margin:2px 0 0">${sStatus}${hasWeeks?` · ${fmt(totS)} → ${fmt(totS*2)}`:''}</p>
+                  ${hasWeeks&&!sDue&&semS<4&&html`<p style="font-size:.7rem;color:var(--txt3);margin:2px 0 0">Falta ${4-Math.max(0,semS)} pro próximo bônus</p>`}
+                </div>
+                <button onClick=${()=>hasWeeks&&applyBonus(c.id,'sonho')} disabled=${!hasWeeks} style="background:${sDue?'var(--gold)':'var(--border)'};color:${sDue?'#fff':'var(--txt2)'};font-weight:700;font-size:.8rem;padding:8px 14px;border:none;border-radius:10px;cursor:${hasWeeks?'pointer':'not-allowed'};opacity:${hasWeeks?1:.5}">Dobrar</button>
+              </div>
+            </div>
+          </div>`;
+        })}
+      </div>`; })()}
+
+      ${tab==='semana'&&html`<div class="card" style="padding:16px">
+        <p style="font-weight:700;color:var(--txt);margin:0 0 4px">Registrar Nova Semana</p>
+        <p style="font-size:.75rem;color:var(--txt2);margin:0 0 16px">A criança decide como dividir os R$ ${WEEKLY} entre Gastar, Guardar e Sonho. A soma dos 3 precisa ser exatamente R$ ${WEEKLY}.</p>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label style="font-size:.75rem;color:var(--txt2);font-weight:700;display:block;margin-bottom:4px">Criança</label>
+            <select style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.9rem" value=${sel}
+              onchange=${e=>{setSel(e.target.value);const c=state.children.find(x=>x.id===e.target.value);if(c)setAlloc({...c.allocation});}}>
+              ${state.children.map(c=>html`<option value=${c.id}>${c.name}</option>`)}
+            </select>
+          </div>
+          ${[{k:'gastar',i:'💸',c:'var(--blue)',l:'Gastar'},{k:'guardar',i:'🐷',c:'var(--green)',l:'Guardar'},{k:'sonho',i:'⭐',c:'var(--gold)',l:'Sonho'}].map(e=>html`
+            <div>
+              <label style="font-size:.75rem;font-weight:700;display:block;margin-bottom:4px;color:${e.c}">${e.i} ${e.l}: ${fmt(alloc[e.k])}</label>
+              <input type="range" min="0" max=${WEEKLY} step="0.5" value=${alloc[e.k]}
+                oninput=${ev=>setAlloc(p=>({...p,[e.k]:parseFloat(ev.target.value)}))}
+                style="accent-color:${e.c}"/>
+            </div>`)}
+          <div style="text-align:center;padding:8px;border-radius:10px;font-weight:700;font-size:.875rem;background:${Math.abs(alloc.gastar+alloc.guardar+alloc.sonho-WEEKLY)<.01?'var(--green-t)':'var(--red-t)'};color:${Math.abs(alloc.gastar+alloc.guardar+alloc.sonho-WEEKLY)<.01?'var(--green-d)':'var(--red-d)'}">
+            Total: ${fmt(alloc.gastar+alloc.guardar+alloc.sonho)} / ${fmt(WEEKLY)}
+          </div>
+          <button onClick=${addWeek} style="width:100%;padding:12px;border-radius:10px;background:var(--green);color:#fff;font-weight:700;font-size:.9rem;border:none;cursor:pointer">Registrar Semana ✅</button>
+        </div>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+// ─── Sync UI ─────────────────────────────────────────────────────────────────
+function SyncBadge({code,status,onClick,onRefresh}){
+  const icon = !code ? '☁️' : status==='syncing' ? '⏳' : status==='error' ? '⚠️' : status==='ok' ? '✓' : '☁︎';
+  const col = !code ? 'var(--txt3)' : status==='error' ? 'var(--red-d)' : status==='ok' ? 'var(--green-d)' : 'var(--txt2)';
+  const bg = !code ? 'var(--border)' : status==='error' ? 'var(--red-t)' : status==='ok' ? 'var(--green-t)' : 'var(--border)';
+  const label = !code ? 'conectar' : code;
+  return html`<div style="display:flex;gap:4px">
+    <button onClick=${onClick} title="Código de família" style="background:${bg};border:none;padding:8px 10px;border-radius:10px;font-size:.75rem;font-weight:700;color:${col};cursor:pointer;display:flex;align-items:center;gap:4px">${icon} ${label}</button>
+    ${code&&html`<button onClick=${onRefresh} title="Sincronizar agora" style="background:var(--border);border:none;padding:8px 10px;border-radius:10px;font-size:.8rem;cursor:pointer">🔄</button>`}
+  </div>`;
+}
+
+function CodeDialog({current,onUse,onNew,onClear,onClose}){
+  const [input,setInput]=useState(current||'');
+  return html`<div class="overlay">
+    <div style="width:100%;max-width:420px;margin:0 auto;background:var(--bg2);border-radius:20px 20px 0 0;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p style="font-weight:700;font-size:1.05rem;margin:0">☁️ Sincronização</p>
+        <button onClick=${onClose} style="background:var(--border);border:none;padding:6px 12px;border-radius:8px;font-size:.85rem;cursor:pointer">Fechar</button>
+      </div>
+      <p style="font-size:.8rem;color:var(--txt2);margin:0;line-height:1.4">Crie um código da família ou digite um código existente. Todos os aparelhos que usarem o mesmo código compartilham os dados.</p>
+      <div>
+        <label style="font-size:.72rem;font-weight:700;color:var(--txt2);display:block;margin-bottom:4px">Código atual</label>
+        <input value=${input} oninput=${e=>setInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12))}
+          placeholder="ex: FAMILIA2026"
+          style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:1rem;font-weight:700;letter-spacing:.1em;text-align:center;font-family:monospace"/>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onClick=${()=>onUse(input)} style="flex:1;padding:12px;border:none;border-radius:10px;background:var(--green);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer">Usar código</button>
+        <button onClick=${onNew} style="flex:1;padding:12px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer">🎲 Gerar novo</button>
+      </div>
+      <p style="font-size:.72rem;color:var(--txt3);margin:0;line-height:1.4">💡 <strong>Gerar novo</strong> cria um código e envia seus dados atuais pra nuvem. <strong>Usar código</strong> baixa os dados daquele código e sobrescreve os locais se forem mais novos.</p>
+      ${current&&html`<button onClick=${onClear} style="padding:10px;border:none;border-radius:10px;background:var(--red-t);color:var(--red-d);font-weight:700;font-size:.8rem;cursor:pointer">Desconectar este aparelho</button>`}
+    </div>
+  </div>`;
+}
+
+// ─── Home ─────────────────────────────────────────────────────────────────────
+function App(){
+  const [state,setStateRaw]=useState(load);
+  const [hash,setHash]=useState(()=>window.location.hash||'#home');
+  const [showCalc,setShowCalc]=useState(false);
+  const [dark,setDark]=useState(()=>localStorage.getItem('dark')==='1');
+  const [code,setCodeState]=useState(getCode);
+  const [showCode,setShowCode]=useState(false);
+  const [syncStatus,setSyncStatus]=useState('idle'); // idle|syncing|ok|error
+  const [syncAt,setSyncAt]=useState(0);
+  const [parentUnlocked,setParentUnlocked]=useState(()=>sessionStorage.getItem('semanada_parent_unlocked')==='1');
+  const [changingPin,setChangingPin]=useState(false);
+
+  useEffect(()=>{
+    document.documentElement.classList.toggle('dark',dark);
+    localStorage.setItem('dark',dark?'1':'0');
+  },[dark]);
+
+  useEffect(()=>{
+    const fn=()=>setHash(window.location.hash||'#home');
+    window.addEventListener('hashchange',fn);
+    return ()=>window.removeEventListener('hashchange',fn);
+  },[]);
+
+  // cloud pull: merge remote if newer than local
+  async function pullCloud(){
+    if(!code) return;
+    setSyncStatus('syncing');
+    const r=await cloudLoad(code);
+    if(!r){ setSyncStatus('error'); return; }
+    const localAt=getLocalUpdatedAt();
+    if(r.state && r.updatedAt>localAt){
+      setStateRaw(r.state);
+      save(r.state);
+      setLocalUpdatedAt(r.updatedAt);
+    }
+    setSyncAt(Date.now());
+    setSyncStatus('ok');
+  }
+  // on first code set / code change: pull then push if local is newer
+  useEffect(()=>{ if(code) pullCloud(); },[code]);
+  // refetch on tab focus
+  useEffect(()=>{
+    if(!code) return;
+    const fn=()=>{ if(document.visibilityState==='visible') pullCloud(); };
+    document.addEventListener('visibilitychange',fn);
+    window.addEventListener('focus',fn);
+    return ()=>{ document.removeEventListener('visibilitychange',fn); window.removeEventListener('focus',fn); };
+  },[code]);
+  // periodic refetch every 20s while visible
+  useEffect(()=>{
+    if(!code) return;
+    const id=setInterval(()=>{ if(document.visibilityState==='visible') pullCloud(); },20000);
+    return ()=>clearInterval(id);
+  },[code]);
+
+  function setState(upd){
+    setStateRaw(prev=>{
+      const n=upd(prev);
+      save(n);
+      const t=Date.now();
+      setLocalUpdatedAt(t);
+      if(code){
+        setSyncStatus('syncing');
+        cloudSave(code,n).then(r=>{
+          if(r){ setSyncAt(Date.now()); setSyncStatus('ok'); }
+          else setSyncStatus('error');
+        });
+      }
+      return n;
+    });
+  }
+  function addExpense(cid,exp){ setState(prev=>({...prev,children:prev.children.map(c=>{ if(c.id!==cid) return c; const ws=[...c.weeks]; if(!ws.length) return c; const i=ws.length-1; ws[i]={...ws[i],expenses:[...(ws[i].expenses||[]),{id:uid(),...exp}]}; return {...c,weeks:ws}; })})); }
+  function removeExpense(cid,expId){ if(!confirm('Remover esse gasto?')) return; setState(prev=>({...prev,children:prev.children.map(c=>{ if(c.id!==cid) return c; return {...c,weeks:c.weeks.map(w=>({...w,expenses:(w.expenses||[]).filter(e=>e.id!==expId)}))}; })})); }
+  function addWeek(cid,alloc){ const lbl=seasonWLabel(state.seasonStart); setState(prev=>({...prev,children:prev.children.map(c=>c.id===cid?{...c,allocation:{...alloc},weeks:[...c.weeks,{label:lbl,...alloc,bonus:0,expenses:[]}]}:c)})); }
+
+  function applyCode(c){
+    const up=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+    if(up.length<4){ alert('Código precisa ter no mínimo 4 caracteres (A-Z, 0-9).'); return; }
+    setCode(up);
+    setCodeState(up);
+    setLocalUpdatedAt(0); // force pull
+    setShowCode(false);
+  }
+  function newCode(){
+    const c=makeCode();
+    setCode(c);
+    setCodeState(c);
+    // push current local state under the new code
+    const t=Date.now();
+    setLocalUpdatedAt(t);
+    cloudSave(c,state);
+    setShowCode(false);
+  }
+  function clearCode(){ localStorage.removeItem('semanada_code'); localStorage.removeItem('semanada_updatedAt'); setCodeState(''); setShowCode(false); }
+
+  const toggleDark=()=>setDark(d=>!d);
+
+  function unlockParent(){ sessionStorage.setItem('semanada_parent_unlocked','1'); setParentUnlocked(true); setChangingPin(false); }
+  function lockParent(){ sessionStorage.removeItem('semanada_parent_unlocked'); setParentUnlocked(false); window.location.hash='#home'; }
+  function setParentPin(pin){
+    setState(prev=>({...prev,parentPin:hashPin(pin)}));
+    unlockParent();
+  }
+  function requestChangePin(){
+    const p=prompt('Digite um novo PIN (4 a 8 dígitos):');
+    if(p==null) return;
+    const clean=String(p).replace(/\D/g,'').slice(0,8);
+    if(clean.length<4){ alert('PIN inválido (mínimo 4 dígitos)'); return; }
+    const p2=prompt('Confirme o novo PIN:');
+    if(p2==null) return;
+    if(String(p2).replace(/\D/g,'').slice(0,8)!==clean){ alert('Os PINs não coincidem'); return; }
+    setState(prev=>({...prev,parentPin:hashPin(clean)}));
+    alert('PIN atualizado! 🔑');
+  }
+
+  if(hash==='#parent'){
+    if(!state.parentPin||changingPin){
+      return html`<${ParentLock} pinHash=${null} onUnlock=${unlockParent} onSetPin=${setParentPin}/>`;
+    }
+    if(!parentUnlocked){
+      return html`<${ParentLock} pinHash=${state.parentPin} onUnlock=${unlockParent} onSetPin=${setParentPin}/>`;
+    }
+    return html`<${ParentAdmin} state=${state} setState=${setState} dark=${dark} onDark=${toggleDark} onLock=${lockParent} onChangePin=${requestChangePin}/>`;
+  }
+  if(hash.startsWith('#child:')){
+    const c=state.children.find(x=>x.id===hash.slice(7));
+    if(c) return html`<${ChildDashboard} child=${c} onAddExpense=${addExpense} onRemoveExpense=${removeExpense} onAddWeek=${addWeek} dark=${dark} onDark=${toggleDark}/>`;
+  }
+
+  const total=state.children.reduce((a,c)=>a+totalGuardar(c)+totalSonho(c),0);
+
+  return html`<div style="min-height:100vh;background:var(--bg)">
+    ${showCalc&&html`<${Calculator} onClose=${()=>setShowCalc(false)}/>`}
+    ${showCode&&html`<${CodeDialog} current=${code} onUse=${applyCode} onNew=${newCode} onClear=${clearCode} onClose=${()=>setShowCode(false)}/>`}
+    <!-- Header -->
+    <div style="background:var(--bg2);padding:24px 20px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;max-width:720px;margin:0 auto">
+        <div>
+          <p style="font-size:.7rem;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin:0">Família · ${(() => { const n=seasonWeekNum(state.seasonStart); const r=seasonWeekRange(state.seasonStart,Math.max(1,n)); return n<=0?'Pré-temporada':`Semana ${n} · ${fmtShortDate(r.start)}–${fmtShortDate(r.end)}`; })()}</p>
+          <h1 style="font-size:1.8rem;font-weight:700;color:var(--txt);margin:4px 0 0">Semanada 💰</h1>
+          <p style="font-size:.72rem;color:var(--txt3);margin:4px 0 0">Método Gustavo Cerbasi · 3 Envelopes</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <a href="#parent" style="background:var(--border);padding:8px 12px;border-radius:10px;font-size:.8rem;font-weight:700;color:var(--txt);position:relative">👨‍👩‍👧 Pais${anyBonusDue(state)?html`<span style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;padding:2px 5px;border-radius:999px">🔔</span>`:''}</a>
+          <div style="display:flex;gap:6px;align-items:center">
+            <${SyncBadge} code=${code} status=${syncStatus} onClick=${()=>setShowCode(true)} onRefresh=${pullCloud}/>
+            <button onClick=${()=>setShowCalc(true)} style="background:var(--blue-p);border:none;padding:8px 12px;border-radius:10px;font-size:.8rem;font-weight:700;color:var(--blue);cursor:pointer">🔢</button>
+            <button onClick=${toggleDark} style="background:var(--border);border:none;padding:8px 12px;border-radius:10px;font-size:.85rem;cursor:pointer">${dark?'☀️':'🌙'}</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;max-width:720px;margin-left:auto;margin-right:auto">
+        <div style="background:var(--green-p);border-radius:12px;padding:12px">
+          <p style="font-size:.72rem;color:var(--green-dd);font-weight:700;margin:0">Total Poupado</p>
+          <p style="font-size:1.5rem;font-weight:700;color:var(--green-dd);margin:2px 0 0">${fmt(total)}</p>
+        </div>
+        <div style="background:var(--blue-p);border-radius:12px;padding:12px">
+          <p style="font-size:.72rem;color:var(--blue-d);font-weight:700;margin:0">Semanada Base</p>
+          <p style="font-size:1.5rem;font-weight:700;color:var(--blue-d);margin:2px 0 0">${fmt(WEEKLY)}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Method card -->
+    <div style="padding:16px;max-width:720px;margin:0 auto">
+      <div class="card" style="padding:14px;display:flex;gap:12px;margin-top:4px">
+        <span style="font-size:1.5rem">📚</span>
+        <div>
+          <p style="font-weight:700;font-size:.875rem;color:var(--txt);margin:0">3 Envelopes · Método Cerbasi</p>
+          <p style="font-size:.75rem;color:var(--txt2);margin:4px 0 0">Cada semana os R$ 25 se dividem entre Gastar, Guardar e Sonho.</p>
+        </div>
+      </div>
+    </div>
+    <!-- Children -->
+    <div style="padding:0 16px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:24px">
+      <p style="font-size:.7rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin:4px 0 0">Escolha uma criança</p>
+      ${state.children.map(c=>{
+        const g=totalGuardar(c);
+        const s=totalSonho(c);
+        const p=c.dreamPrice>0?Math.min(100,(s/c.dreamPrice)*100):0;
+        return html`
+          <a href="#child:${c.id}" class="child-card" style="border-top:3px solid ${c.color}">
+            <div style="display:flex;align-items:center;gap:12px">
+              <${Avt} child=${c} lg/>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:baseline;gap:8px">
+                  <p style="font-weight:700;font-size:1.1rem;margin:0">${c.name}</p>
+                  <span style="font-size:.72rem;color:var(--txt3)">${c.age} anos</span>
+                </div>
+                <p style="font-size:.75rem;color:var(--txt3);margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🌟 ${c.dreamTitle}</p>
+                <div style="margin-top:8px">
+                  <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--txt3);margin-bottom:3px"><span>Progresso do sonho</span><span>${p.toFixed(0)}%</span></div>
+                  <${PBar} value=${s} max=${c.dreamPrice} color="var(--gold)"/>
+                </div>
+              </div>
+              <div style="text-align:right;margin-left:8px;flex-shrink:0">
+                <p style="font-size:.72rem;color:var(--txt3);margin:0">⭐ Sonho</p>
+                <p style="font-weight:700;color:var(--gold);margin:0">${fmt(s)}</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+              <span class="pill" style="background:var(--blue-t);color:var(--blue-d)">💸 ${fmt(c.allocation.gastar)}/sem</span>
+              <span class="pill" style="background:var(--green-t);color:var(--green-d)">🐷 ${fmt(c.allocation.guardar)}/sem</span>
+              <span class="pill" style="background:var(--gold-t);color:var(--gold-d)">⭐ ${fmt(c.allocation.sonho)}/sem</span>
+            </div>
+          </a>`;
+      })}
+    </div>
+  </div>`;
+}
+
+class ErrBoundary extends Component {
+  constructor(p){ super(p); this.state={err:null}; }
+  static getDerivedStateFromError(err){ return {err}; }
+  componentDidCatch(err,info){ console.error('BOUNDARY',err,info); window.__rerr=err.stack||String(err); }
+  render(){ if(this.state.err) return _h('pre',{style:{padding:24,color:'red',whiteSpace:'pre-wrap',fontFamily:'monospace',fontSize:12}}, String(this.state.err.stack||this.state.err.message)); return this.props.children; }
+}
+createRoot(document.getElementById('root')).render(_h(ErrBoundary,null,html`<${App}/>`));
+</script>
+</body>
+</html>

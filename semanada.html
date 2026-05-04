@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Semanada – Educação Financeira</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        gastar:  { DEFAULT: '#3B82F6', light: '#EFF6FF', dark: '#1D4ED8' },
+        guardar: { DEFAULT: '#22C55E', light: '#F0FDF4', dark: '#15803D' },
+        sonho:   { DEFAULT: '#F59E0B', light: '#FFFBEB', dark: '#B45309' },
+        bg:      '#F8F5F0',
+      },
+      fontFamily: { sans: ['Georgia', 'serif'] },
+    }
+  }
+}
+</script>
+<style>
+  body { background: #F8F5F0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  .card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .pill { display:inline-flex; align-items:center; gap:4px; padding:2px 10px; border-radius:999px; font-size:.75rem; font-weight:600; }
+  .env-gastar  { border-left: 4px solid #3B82F6; }
+  .env-guardar { border-left: 4px solid #22C55E; }
+  .env-sonho   { border-left: 4px solid #F59E0B; }
+  input[type=range]::-webkit-slider-thumb { background:#3B82F6; }
+  .tab-active { border-bottom: 2px solid #1D4ED8; color:#1D4ED8; font-weight:700; }
+  .tab-inactive { border-bottom: 2px solid transparent; color:#6B7280; }
+  .progress-bar { height:10px; border-radius:999px; background:#E5E7EB; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:999px; transition: width .5s ease; }
+  @keyframes confetti { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(60px) rotate(360deg);opacity:0} }
+  .confetti-piece { position:absolute; width:8px; height:8px; border-radius:2px; animation: confetti 1s ease-out forwards; }
+  .badge { display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+const { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } = Recharts;
+
+// ─── Initial Data ────────────────────────────────────────────────────────────
+const WEEKLY_BASE = 25;
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function weekLabel(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - offset * 7);
+  const w = getISOWeek(d);
+  return `S${w}/${d.getFullYear().toString().slice(2)}`;
+}
+
+function getISOWeek(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+const INITIAL_STATE = {
+  currentUser: 'parent',
+  children: [
+    {
+      id: 'pedro',
+      name: 'Pedro',
+      age: 10,
+      avatar: '🧑',
+      color: '#3B82F6',
+      dreamImage: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=300&q=80',
+      dreamTitle: 'PlayStation 5',
+      dreamPrice: 4200,
+      allocation: { gastar: 10, guardar: 10, sonho: 5 },
+      weeks: [
+        { label: 'S14/25', gastar: 10, guardar: 10, sonho: 5, bonus: 0, expenses: [{ desc: 'Sorvete', val: 5, cat: 'Alimentação', date: '2025-04-06' }] },
+        { label: 'S15/25', gastar: 10, guardar: 10, sonho: 5, bonus: 0, expenses: [{ desc: 'Figurinha álbum', val: 8, cat: 'Lazer', date: '2025-04-13' }] },
+        { label: 'S16/25', gastar: 10, guardar: 10, sonho: 5, bonus: 0, expenses: [{ desc: 'Lanche escola', val: 6, cat: 'Alimentação', date: '2025-04-20' }] },
+        { label: 'S17/25', gastar: 10, guardar: 10, sonho: 5, bonus: 5, expenses: [] },  // bonus semana 4
+      ],
+    },
+    {
+      id: 'ana',
+      name: 'Ana',
+      age: 8,
+      avatar: '👧',
+      color: '#EC4899',
+      dreamImage: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=80',
+      dreamTitle: 'Patins Rosa',
+      dreamPrice: 280,
+      allocation: { gastar: 8, guardar: 7, sonho: 10 },
+      weeks: [
+        { label: 'S14/25', gastar: 8, guardar: 7, sonho: 10, bonus: 0, expenses: [{ desc: 'Tinta para desenho', val: 7, cat: 'Arte', date: '2025-04-06' }] },
+        { label: 'S15/25', gastar: 8, guardar: 7, sonho: 10, bonus: 0, expenses: [] },
+        { label: 'S16/25', gastar: 8, guardar: 7, sonho: 10, bonus: 0, expenses: [{ desc: 'Balas', val: 3, cat: 'Alimentação', date: '2025-04-20' }] },
+        { label: 'S17/25', gastar: 8, guardar: 7, sonho: 10, bonus: 3.5, expenses: [] },
+      ],
+    },
+    {
+      id: 'julia',
+      name: 'Julia',
+      age: 12,
+      avatar: '👩',
+      color: '#8B5CF6',
+      dreamImage: 'https://images.unsplash.com/photo-1493894473891-10fc1e5dbd22?w=300&q=80',
+      dreamTitle: 'Fone Bluetooth',
+      dreamPrice: 350,
+      allocation: { gastar: 12, guardar: 8, sonho: 5 },
+      weeks: [
+        { label: 'S14/25', gastar: 12, guardar: 8, sonho: 5, bonus: 0, expenses: [{ desc: 'Livro mangá', val: 10, cat: 'Educação', date: '2025-04-06' }] },
+        { label: 'S15/25', gastar: 12, guardar: 8, sonho: 5, bonus: 0, expenses: [{ desc: 'Canetas', val: 5, cat: 'Educação', date: '2025-04-13' }] },
+        { label: 'S16/25', gastar: 12, guardar: 8, sonho: 5, bonus: 0, expenses: [{ desc: 'Sorvete amigos', val: 9, cat: 'Social', date: '2025-04-20' }] },
+        { label: 'S17/25', gastar: 12, guardar: 8, sonho: 5, bonus: 4, expenses: [] },
+      ],
+    },
+  ],
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('semanada_v2');
+    return s ? JSON.parse(s) : INITIAL_STATE;
+  } catch { return INITIAL_STATE; }
+}
+
+function saveState(s) {
+  localStorage.setItem('semanada_v2', JSON.stringify(s));
+}
+
+// ─── Utilities ───────────────────────────────────────────────────────────────
+const fmt = (v) => `R$ ${Number(v).toFixed(2).replace('.', ',')}`;
+
+function totalBalance(child, envelope) {
+  return child.weeks.reduce((acc, w) => acc + (w[envelope] || 0), 0) + (envelope === 'guardar' ? child.weeks.reduce((a, w) => a + (w.bonus || 0), 0) : 0);
+}
+
+function sonhoBalance(child) {
+  return child.weeks.reduce((acc, w) => acc + (w.sonho || 0), 0);
+}
+
+const CATS = ['Alimentação', 'Lazer', 'Educação', 'Arte', 'Social', 'Outro'];
+const CAT_COLORS = { 'Alimentação': '#F59E0B', 'Lazer': '#3B82F6', 'Educação': '#8B5CF6', 'Arte': '#EC4899', 'Social': '#22C55E', 'Outro': '#6B7280' };
+
+// ─── Components ──────────────────────────────────────────────────────────────
+
+function Avatar({ child, size = 'md' }) {
+  const sz = size === 'lg' ? 'text-4xl w-16 h-16' : 'text-2xl w-10 h-10';
+  return (
+    <div className={`${sz} rounded-full flex items-center justify-center`} style={{ background: child.color + '22', border: `2px solid ${child.color}` }}>
+      <span>{child.avatar}</span>
+    </div>
+  );
+}
+
+function EnvelopeCard({ icon, label, balance, color, bgColor, borderClass, extra }) {
+  return (
+    <div className={`card p-4 ${borderClass}`}>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-xl">{icon}</span>
+        <span className="text-sm font-semibold text-gray-600">{label}</span>
+      </div>
+      <div className="text-2xl font-bold" style={{ color }}>{fmt(balance)}</div>
+      {extra}
+    </div>
+  );
+}
+
+function ProgressBar({ value, max, color }) {
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <div className="progress-bar mt-2">
+      <div className="progress-fill" style={{ width: `${pct}%`, background: color }} />
+    </div>
+  );
+}
+
+function BlindSpots({ child }) {
+  const allExpenses = child.weeks.flatMap(w => w.expenses);
+  if (!allExpenses.length) return <p className="text-gray-400 text-sm">Nenhuma despesa registrada ainda.</p>;
+
+  const bycat = {};
+  allExpenses.forEach(e => { bycat[e.cat] = (bycat[e.cat] || 0) + e.val; });
+  const top = Object.entries(bycat).sort((a, b) => b[1] - a[1]);
+  const total = allExpenses.reduce((a, e) => a + e.val, 0);
+  const topCat = top[0];
+  const pct = ((topCat[1] / total) * 100).toFixed(0);
+
+  return (
+    <div className="space-y-3">
+      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+        <p className="text-sm font-bold text-amber-800">⚠️ Ponto Cego Principal</p>
+        <p className="text-sm text-amber-700 mt-1">
+          <strong>{pct}%</strong> dos seus gastos vão para <strong>{topCat[0]}</strong> ({fmt(topCat[1])}). Valeu a pena?
+        </p>
+      </div>
+      {total > child.allocation.gastar * child.weeks.length && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+          <p className="text-sm font-bold text-red-800">🚨 Gastou mais do que ganhou!</p>
+          <p className="text-sm text-red-700 mt-1">Seus gastos registrados ({fmt(total)}) superam o envelope "Gastar" ({fmt(child.allocation.gastar * child.weeks.length)}).</p>
+        </div>
+      )}
+      {top.map(([cat, val]) => (
+        <div key={cat} className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full" style={{ background: CAT_COLORS[cat] || '#888' }} />
+          <span className="text-sm text-gray-600 flex-1">{cat}</span>
+          <span className="text-sm font-bold">{fmt(val)}</span>
+          <span className="text-xs text-gray-400">{((val / total) * 100).toFixed(0)}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ExpenseJournal({ child, onAdd }) {
+  const [desc, setDesc] = useState('');
+  const [val, setVal] = useState('');
+  const [cat, setCat] = useState('Alimentação');
+
+  const FORBIDDEN = ['cigarro', 'bebida', 'alcool', 'álcool', 'fumo', 'cerveja', 'vinho', 'vodka'];
+
+  function submit(e) {
+    e.preventDefault();
+    const lower = desc.toLowerCase();
+    if (FORBIDDEN.some(f => lower.includes(f))) {
+      alert('🚫 Atenção! Compras de cigarro, bebidas alcoólicas ou similares NÃO são permitidas com a semanada.');
+      return;
+    }
+    if (!desc || !val) return;
+    onAdd({ desc, val: parseFloat(val), cat, date: today() });
+    setDesc(''); setVal('');
+  }
+
+  const allExpenses = child.weeks.flatMap(w => w.expenses).sort((a, b) => b.date.localeCompare(a.date));
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-red-50 border border-red-300 rounded-lg p-3">
+        <p className="text-xs font-bold text-red-700">🚫 AVISO IMPORTANTE</p>
+        <p className="text-xs text-red-600 mt-0.5">Cigarro, bebidas alcoólicas e substâncias prejudiciais são <strong>estritamente proibidos</strong>. O app detecta e bloqueia esse tipo de registro.</p>
+      </div>
+      <form onSubmit={submit} className="card p-4 space-y-3">
+        <p className="font-bold text-gray-700 text-sm">Registrar Gasto</p>
+        <input className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="O que você comprou?" value={desc} onChange={e => setDesc(e.target.value)} required />
+        <div className="flex gap-2">
+          <input className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm" type="number" placeholder="Valor (R$)" value={val} onChange={e => setVal(e.target.value)} step="0.50" min="0" required />
+          <select className="border border-gray-200 rounded-lg px-3 py-2 text-sm" value={cat} onChange={e => setCat(e.target.value)}>
+            {CATS.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <button type="submit" className="w-full py-2 rounded-lg text-white text-sm font-bold" style={{ background: '#3B82F6' }}>Registrar Gasto 💸</button>
+      </form>
+
+      <div className="space-y-2">
+        {allExpenses.length === 0 && <p className="text-gray-400 text-sm text-center py-4">Nenhum gasto registrado ainda.</p>}
+        {allExpenses.map((e, i) => (
+          <div key={i} className="card p-3 flex items-center gap-3">
+            <div className="w-2 h-8 rounded-full" style={{ background: CAT_COLORS[e.cat] || '#888' }} />
+            <div className="flex-1">
+              <p className="text-sm font-semibold">{e.desc}</p>
+              <p className="text-xs text-gray-400">{e.cat} · {e.date}</p>
+            </div>
+            <span className="font-bold text-red-500 text-sm">{fmt(e.val)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChildDashboard({ child, onBack, onAddExpense, isParent }) {
+  const [tab, setTab] = useState('visao');
+
+  const guardarTotal = child.weeks.reduce((a, w) => a + w.guardar + (w.bonus || 0), 0);
+  const gastarTotal  = child.weeks.reduce((a, w) => a + w.gastar, 0);
+  const sonhoTotal   = child.weeks.reduce((a, w) => a + w.sonho, 0);
+  const sonhoPct     = child.dreamPrice > 0 ? Math.min(100, (sonhoTotal / child.dreamPrice) * 100) : 0;
+
+  const chartData = child.weeks.map(w => ({
+    name: w.label,
+    Gastar: w.gastar,
+    Guardar: w.guardar + (w.bonus || 0),
+    Sonho: w.sonho,
+  }));
+
+  const pieData = [
+    { name: 'Gastar', value: gastarTotal },
+    { name: 'Guardar', value: guardarTotal },
+    { name: 'Sonho', value: sonhoTotal },
+  ];
+  const PIE_COLORS = ['#3B82F6', '#22C55E', '#F59E0B'];
+
+  const allExpenses = child.weeks.flatMap(w => w.expenses);
+  const byCat = {};
+  allExpenses.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + e.val; });
+  const spendPie = Object.entries(byCat).map(([name, value]) => ({ name, value }));
+
+  const tabs = [
+    { id: 'visao', label: '📊 Visão' },
+    { id: 'gastos', label: '💸 Gastos' },
+    { id: 'sonho', label: '⭐ Sonho' },
+    { id: 'cegos', label: '🔍 Análise' },
+  ];
+
+  return (
+    <div className="min-h-screen" style={{ background: '#F8F5F0' }}>
+      {/* Header */}
+      <div className="sticky top-0 z-10 bg-white shadow-sm px-4 py-3 flex items-center gap-3">
+        <button onClick={onBack} className="text-gray-400 hover:text-gray-700 text-xl">←</button>
+        <Avatar child={child} />
+        <div>
+          <p className="font-bold text-lg leading-none">{child.name}</p>
+          <p className="text-xs text-gray-500">{child.age} anos · {child.weeks.length} semanas</p>
+        </div>
+        <div className="ml-auto text-right">
+          <p className="text-xs text-gray-400">Total acumulado</p>
+          <p className="font-bold text-green-600">{fmt(guardarTotal + sonhoTotal)}</p>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b bg-white px-4">
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} className={`py-3 px-3 text-sm ${tab === t.id ? 'tab-active' : 'tab-inactive'}`}>{t.label}</button>
+        ))}
+      </div>
+
+      <div className="p-4 space-y-4 max-w-lg mx-auto">
+
+        {tab === 'visao' && (
+          <>
+            {/* Envelopes */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="card p-3 env-gastar text-center">
+                <p className="text-lg">💸</p>
+                <p className="text-xs text-gray-500 font-semibold">Gastar</p>
+                <p className="font-bold text-blue-600 text-sm">{fmt(gastarTotal)}</p>
+              </div>
+              <div className="card p-3 env-guardar text-center">
+                <p className="text-lg">🐷</p>
+                <p className="text-xs text-gray-500 font-semibold">Guardar</p>
+                <p className="font-bold text-green-600 text-sm">{fmt(guardarTotal)}</p>
+              </div>
+              <div className="card p-3 env-sonho text-center">
+                <p className="text-lg">⭐</p>
+                <p className="text-xs text-gray-500 font-semibold">Sonho</p>
+                <p className="font-bold text-amber-600 text-sm">{fmt(sonhoTotal)}</p>
+              </div>
+            </div>
+
+            {/* Distribuição semanal */}
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-3">Evolução Semanal</p>
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart data={chartData} barSize={12}>
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `R$${v}`} />
+                  <Tooltip formatter={(v) => fmt(v)} />
+                  <Bar dataKey="Gastar"  fill="#3B82F6" radius={[4,4,0,0]} />
+                  <Bar dataKey="Guardar" fill="#22C55E" radius={[4,4,0,0]} />
+                  <Bar dataKey="Sonho"   fill="#F59E0B" radius={[4,4,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+              <div className="flex gap-3 justify-center mt-2">
+                {[['#3B82F6','Gastar'],['#22C55E','Guardar'],['#F59E0B','Sonho']].map(([c,l]) => (
+                  <div key={l} className="flex items-center gap-1"><div className="w-2 h-2 rounded-full" style={{background:c}}/><span className="text-xs text-gray-500">{l}</span></div>
+                ))}
+              </div>
+            </div>
+
+            {/* Pizza */}
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-1">Divisão Total</p>
+              <ResponsiveContainer width="100%" height={160}>
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" outerRadius={60} dataKey="value" label={({name,percent}) => `${name} ${(percent*100).toFixed(0)}%`} labelLine={false} fontSize={10}>
+                    {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Histórico semanal */}
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-3">Histórico de Semanas</p>
+              <div className="space-y-2">
+                {[...child.weeks].reverse().map((w, i) => (
+                  <div key={i} className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
+                    <span className="text-xs font-bold text-gray-500 w-10">{w.label}</span>
+                    <div className="flex-1 flex gap-2">
+                      <span className="pill bg-blue-100 text-blue-700">💸 {fmt(w.gastar)}</span>
+                      <span className="pill bg-green-100 text-green-700">🐷 {fmt(w.guardar)}</span>
+                      <span className="pill bg-amber-100 text-amber-700">⭐ {fmt(w.sonho)}</span>
+                    </div>
+                    {w.bonus > 0 && <span className="badge bg-green-200 text-green-800">+{fmt(w.bonus)} bônus</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'gastos' && (
+          <ExpenseJournal child={child} onAdd={e => onAddExpense(child.id, e)} />
+        )}
+
+        {tab === 'sonho' && (
+          <div className="space-y-4">
+            <div className="card overflow-hidden">
+              <img src={child.dreamImage} alt={child.dreamTitle} className="w-full h-44 object-cover" onError={e => { e.target.style.display='none'; }} />
+              <div className="p-4">
+                <p className="font-bold text-lg">{child.dreamTitle}</p>
+                <p className="text-sm text-gray-500 mt-0.5">Meta: {fmt(child.dreamPrice)}</p>
+                <div className="mt-3">
+                  <div className="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>Guardado: {fmt(sonhoTotal)}</span>
+                    <span>{sonhoPct.toFixed(0)}%</span>
+                  </div>
+                  <ProgressBar value={sonhoTotal} max={child.dreamPrice} color="#F59E0B" />
+                </div>
+                {sonhoPct >= 100 ? (
+                  <div className="mt-3 bg-amber-50 border border-amber-300 rounded-lg p-3 text-center">
+                    <p className="text-2xl">🎉</p>
+                    <p className="font-bold text-amber-700">Meta alcançada! Parabéns!</p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400 mt-2">Faltam {fmt(child.dreamPrice - sonhoTotal)} para realizar o sonho</p>
+                )}
+              </div>
+            </div>
+
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-1">📌 Regra do Sonho</p>
+              <p className="text-sm text-gray-600">A cada mês seu pai/mãe <strong>dobra</strong> o valor que você guardou neste envelope. Continue guardando todo mês!</p>
+            </div>
+
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-3">Evolução do Sonho</p>
+              <ResponsiveContainer width="100%" height={140}>
+                <LineChart data={child.weeks.map(w => ({ name: w.label, Sonho: w.sonho }))}>
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `R$${v}`} />
+                  <Tooltip formatter={v => fmt(v)} />
+                  <Line type="monotone" dataKey="Sonho" stroke="#F59E0B" strokeWidth={2} dot={{ fill:'#F59E0B' }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {tab === 'cegos' && (
+          <div className="space-y-4">
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-3">🔍 Pontos Cegos nos Gastos</p>
+              <BlindSpots child={child} />
+            </div>
+            {spendPie.length > 0 && (
+              <div className="card p-4">
+                <p className="font-bold text-sm text-gray-700 mb-2">Onde vai o dinheiro</p>
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie data={spendPie} cx="50%" cy="50%" outerRadius={60} dataKey="value" label={({name,percent}) => `${(percent*100).toFixed(0)}%`} labelLine={false} fontSize={10}>
+                      {spendPie.map((e, i) => <Cell key={i} fill={CAT_COLORS[e.name] || '#888'} />)}
+                    </Pie>
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+            <div className="card p-4 bg-blue-50 border border-blue-200">
+              <p className="font-bold text-sm text-blue-700 mb-2">💡 Dica Financeira</p>
+              <p className="text-sm text-blue-600">
+                {gastarTotal > 0 && sonhoTotal / (gastarTotal + sonhoTotal) < 0.2
+                  ? 'Você está guardando pouco para o seu sonho. Tente aumentar um pouquinho!'
+                  : 'Ótimo equilíbrio! Continue mantendo esse ritmo de poupança.'}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ParentAdmin({ state, setState, onBack }) {
+  const [tab, setTab] = useState('bonus');
+  const [newWeekChild, setNewWeekChild] = useState(state.children[0].id);
+  const [newAlloc, setNewAlloc] = useState({ gastar: 10, guardar: 10, sonho: 5 });
+
+  function applyBonus(childId, type) {
+    setState(prev => {
+      const children = prev.children.map(c => {
+        if (c.id !== childId) return c;
+        const weeks = [...c.weeks];
+        if (!weeks.length) return c;
+        const last = { ...weeks[weeks.length - 1] };
+        if (type === 'guardar') {
+          const guardarSum = weeks.slice(-4).reduce((a, w) => a + w.guardar, 0);
+          last.bonus = (last.bonus || 0) + guardarSum * 0.2;
+        } else {
+          last.sonho = last.sonho * 2;
+        }
+        weeks[weeks.length - 1] = last;
+        return { ...c, weeks };
+      });
+      return { ...prev, children };
+    });
+  }
+
+  function addWeek() {
+    const sum = newAlloc.gastar + newAlloc.guardar + newAlloc.sonho;
+    if (Math.abs(sum - WEEKLY_BASE) > 0.01) {
+      alert(`A soma deve ser R$ ${WEEKLY_BASE}. Atual: R$ ${sum.toFixed(2)}`);
+      return;
+    }
+    setState(prev => {
+      const children = prev.children.map(c => {
+        if (c.id !== newWeekChild) return c;
+        const label = weekLabel(0);
+        return { ...c, weeks: [...c.weeks, { label, ...newAlloc, bonus: 0, expenses: [] }] };
+      });
+      return { ...prev, children };
+    });
+    alert('Semana registrada! 🎉');
+  }
+
+  const totalGuardado = state.children.reduce((a, c) => a + c.weeks.reduce((b, w) => b + w.guardar + (w.bonus || 0), 0), 0);
+  const totalSonhos   = state.children.reduce((a, c) => a + c.weeks.reduce((b, w) => b + w.sonho, 0), 0);
+
+  return (
+    <div className="min-h-screen" style={{ background: '#F8F5F0' }}>
+      <div className="sticky top-0 z-10 bg-white shadow-sm px-4 py-3 flex items-center gap-3">
+        <button onClick={onBack} className="text-gray-400 text-xl">←</button>
+        <div>
+          <p className="font-bold text-lg">👨‍👩‍👧‍👦 Painel dos Pais</p>
+          <p className="text-xs text-gray-400">Administração da Semanada</p>
+        </div>
+      </div>
+
+      <div className="flex border-b bg-white px-4">
+        {[['bonus','🎁 Bônus'],['semana','📅 Nova Semana'],['resumo','📈 Resumo']].map(([id,l]) => (
+          <button key={id} onClick={() => setTab(id)} className={`py-3 px-3 text-sm ${tab===id?'tab-active':'tab-inactive'}`}>{l}</button>
+        ))}
+      </div>
+
+      <div className="p-4 space-y-4 max-w-lg mx-auto">
+        {tab === 'resumo' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="card p-4">
+                <p className="text-xs text-gray-500">Total Guardado (todos)</p>
+                <p className="text-xl font-bold text-green-600">{fmt(totalGuardado)}</p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xs text-gray-500">Total Sonhos (todos)</p>
+                <p className="text-xl font-bold text-amber-600">{fmt(totalSonhos)}</p>
+              </div>
+            </div>
+            {state.children.map(c => {
+              const g = c.weeks.reduce((a, w) => a + w.guardar + (w.bonus||0), 0);
+              const s = c.weeks.reduce((a, w) => a + w.sonho, 0);
+              const pct = c.dreamPrice > 0 ? Math.min(100, (s / c.dreamPrice) * 100) : 0;
+              return (
+                <div key={c.id} className="card p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Avatar child={c} />
+                    <div>
+                      <p className="font-bold">{c.name}</p>
+                      <p className="text-xs text-gray-400">{c.weeks.length} semanas</p>
+                    </div>
+                    <div className="ml-auto text-right">
+                      <p className="text-xs text-gray-400">Guardar</p>
+                      <p className="font-bold text-green-600">{fmt(g)}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-1">Sonho: {c.dreamTitle} ({pct.toFixed(0)}%)</p>
+                  <ProgressBar value={s} max={c.dreamPrice} color="#F59E0B" />
+                </div>
+              );
+            })}
+          </>
+        )}
+
+        {tab === 'bonus' && (
+          <div className="space-y-4">
+            <div className="card p-4 bg-green-50 border border-green-200">
+              <p className="font-bold text-green-800 text-sm">📌 Regras de Bônus</p>
+              <ul className="text-sm text-green-700 mt-2 space-y-1 list-disc pl-4">
+                <li><strong>Guardar:</strong> após 4 semanas de sucesso → +20% do saldo guardado</li>
+                <li><strong>Sonho:</strong> mensal → dobra o valor do envelope</li>
+              </ul>
+            </div>
+            {state.children.map(c => {
+              const guardarSum = c.weeks.slice(-4).reduce((a, w) => a + w.guardar, 0);
+              return (
+                <div key={c.id} className="card p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Avatar child={c} />
+                    <p className="font-bold">{c.name}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between p-2 bg-green-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold text-green-700">Bônus Guardar</p>
+                        <p className="text-xs text-gray-500">+20% sobre {fmt(guardarSum)} = <strong>{fmt(guardarSum * 0.2)}</strong></p>
+                      </div>
+                      <button onClick={() => applyBonus(c.id, 'guardar')} className="bg-green-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Aplicar</button>
+                    </div>
+                    <div className="flex items-center justify-between p-2 bg-amber-50 rounded-lg">
+                      <div>
+                        <p className="text-sm font-semibold text-amber-700">Bônus Sonho</p>
+                        <p className="text-xs text-gray-500">Dobrar envelope do sonho</p>
+                      </div>
+                      <button onClick={() => applyBonus(c.id, 'sonho')} className="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Dobrar</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 'semana' && (
+          <div className="space-y-4">
+            <div className="card p-4">
+              <p className="font-bold text-sm text-gray-700 mb-3">Registrar Nova Semana</p>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-gray-500 font-semibold">Criança</label>
+                  <select className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm mt-1" value={newWeekChild} onChange={e => setNewWeekChild(e.target.value)}>
+                    {state.children.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                {['gastar','guardar','sonho'].map(env => {
+                  const colors = { gastar: '#3B82F6', guardar: '#22C55E', sonho: '#F59E0B' };
+                  const icons  = { gastar: '💸', guardar: '🐷', sonho: '⭐' };
+                  return (
+                    <div key={env}>
+                      <label className="text-xs font-semibold capitalize" style={{ color: colors[env] }}>{icons[env]} {env}: {fmt(newAlloc[env])}</label>
+                      <input type="range" min="0" max={WEEKLY_BASE} step="0.5" value={newAlloc[env]}
+                        onChange={e => setNewAlloc(p => ({ ...p, [env]: parseFloat(e.target.value) }))}
+                        className="w-full mt-1" style={{ accentColor: colors[env] }} />
+                    </div>
+                  );
+                })}
+                <div className={`text-sm font-bold text-center py-1 rounded-lg ${Math.abs(newAlloc.gastar+newAlloc.guardar+newAlloc.sonho-WEEKLY_BASE) < 0.01 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                  Total: {fmt(newAlloc.gastar+newAlloc.guardar+newAlloc.sonho)} / {fmt(WEEKLY_BASE)}
+                </div>
+                <button onClick={addWeek} className="w-full py-2 rounded-lg text-white font-bold text-sm" style={{ background: '#22C55E' }}>Registrar Semana ✅</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Main App ─────────────────────────────────────────────────────────────────
+function App() {
+  const [state, setStateRaw] = useState(loadState);
+  const [view, setView] = useState('home'); // 'home' | 'child:ID' | 'parent'
+
+  function setState(updater) {
+    setStateRaw(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      saveState(next);
+      return next;
+    });
+  }
+
+  function addExpense(childId, expense) {
+    setState(prev => ({
+      ...prev,
+      children: prev.children.map(c => {
+        if (c.id !== childId) return c;
+        const weeks = [...c.weeks];
+        if (!weeks.length) return c;
+        const last = { ...weeks[weeks.length - 1], expenses: [...(weeks[weeks.length - 1].expenses || []), expense] };
+        weeks[weeks.length - 1] = last;
+        return { ...c, weeks };
+      }),
+    }));
+  }
+
+  if (view === 'parent') {
+    return <ParentAdmin state={state} setState={setState} onBack={() => setView('home')} />;
+  }
+
+  const childView = view.startsWith('child:') ? view.slice(6) : null;
+  if (childView) {
+    const child = state.children.find(c => c.id === childView);
+    if (child) return <ChildDashboard child={child} onBack={() => setView('home')} onAddExpense={addExpense} isParent={false} />;
+  }
+
+  // HOME
+  const totalAcum = state.children.reduce((a, c) => a + c.weeks.reduce((b, w) => b + w.guardar + (w.bonus||0) + w.sonho, 0), 0);
+
+  return (
+    <div className="min-h-screen" style={{ background: '#F8F5F0' }}>
+      {/* Header */}
+      <div className="bg-white px-5 pt-6 pb-4 shadow-sm">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">Família</p>
+            <h1 className="text-2xl font-bold text-gray-800">Semanada 💰</h1>
+            <p className="text-xs text-gray-400 mt-0.5">Educação financeira com Cerbasi</p>
+          </div>
+          <button onClick={() => setView('parent')} className="text-xs bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg font-semibold text-gray-600">👨‍👩‍👧 Pais</button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="bg-green-50 rounded-xl p-3">
+            <p className="text-xs text-green-600 font-semibold">Total Guardado</p>
+            <p className="text-xl font-bold text-green-700">{fmt(totalAcum)}</p>
+          </div>
+          <div className="bg-amber-50 rounded-xl p-3">
+            <p className="text-xs text-amber-600 font-semibold">Semana Base</p>
+            <p className="text-xl font-bold text-amber-700">{fmt(WEEKLY_BASE)}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Metodologia */}
+      <div className="px-4 mt-4">
+        <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 flex gap-3">
+          <span className="text-2xl">📚</span>
+          <div>
+            <p className="text-xs font-bold text-blue-700">Método Cerbasi – 3 Envelopes</p>
+            <p className="text-xs text-blue-600 mt-0.5">Gastar · Guardar · Sonho — cada criança decide como dividir os R$ 25 semanais.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Children Cards */}
+      <div className="px-4 mt-5 space-y-3 pb-8">
+        <p className="text-sm font-bold text-gray-500 uppercase tracking-wide">Escolha uma criança</p>
+        {state.children.map(c => {
+          const guardar = c.weeks.reduce((a, w) => a + w.guardar + (w.bonus||0), 0);
+          const sonho   = c.weeks.reduce((a, w) => a + w.sonho, 0);
+          const pct     = c.dreamPrice > 0 ? Math.min(100, (sonho / c.dreamPrice) * 100) : 0;
+          const lastWeek = c.weeks[c.weeks.length - 1];
+          return (
+            <button key={c.id} onClick={() => setView(`child:${c.id}`)} className="w-full text-left card p-4 hover:shadow-md transition-shadow" style={{ borderTop: `3px solid ${c.color}` }}>
+              <div className="flex items-center gap-3">
+                <Avatar child={c} size="lg" />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="font-bold text-lg">{c.name}</p>
+                    <span className="text-xs text-gray-400">{c.age} anos</span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-0.5">{c.dreamTitle}</p>
+                  <div className="mt-2">
+                    <div className="flex justify-between text-xs text-gray-400 mb-1">
+                      <span>Progresso sonho</span><span>{pct.toFixed(0)}%</span>
+                    </div>
+                    <ProgressBar value={sonho} max={c.dreamPrice} color="#F59E0B" />
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-gray-400">Guardado</p>
+                  <p className="font-bold text-green-600">{fmt(guardar)}</p>
+                  {lastWeek && lastWeek.bonus > 0 && (
+                    <span className="badge bg-green-200 text-green-800 mt-1">+bônus</span>
+                  )}
+                </div>
+              </div>
+              <div className="flex gap-2 mt-3">
+                <span className="pill bg-blue-100 text-blue-700">💸 {fmt(c.allocation.gastar)}/sem</span>
+                <span className="pill bg-green-100 text-green-700">🐷 {fmt(c.allocation.guardar)}/sem</span>
+                <span className="pill bg-amber-100 text-amber-700">⭐ {fmt(c.allocation.sonho)}/sem</span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Footer warning */}
+      <div className="px-4 pb-6">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+          <p className="text-xs font-bold text-red-700">🚫 Uso Responsável</p>
+          <p className="text-xs text-red-600 mt-1">Este app é exclusivamente para educação financeira. Compras de cigarros, bebidas alcoólicas ou substâncias prejudiciais são <strong>proibidas</strong> e bloqueadas pelo sistema.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
